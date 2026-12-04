@@ -227,7 +227,7 @@ async function initDB(){
 }
 
 // ═══════════════════════════════════════════════════
-// LANGUAGE (stage 1: login + parent page) & PARENT PORTAL
+// LANGUAGE (stage 1: login + parent page; stage 2 student pages: js/i18n-student.js) & PARENT PORTAL
 // ═══════════════════════════════════════════════════
 const I18N={
 en:{student:'Student',parent:'Parent',teacher:'Teacher',sid:'Student ID',pw:'Password',user:'Username',signin:'Sign in',
@@ -268,6 +268,7 @@ function applyLang(){
   const lt=document.getElementById('lb-tag'); if(lt){const b=getBrand();lt.textContent=b.tagline?b.tagline:tr('tag');}
   const fw=document.getElementById('lfoot');if(fw){const wa=getBrand().wa;fw.innerHTML=wa?`<a href="https://wa.me/${waNumber(wa)}" target="_blank" rel="noopener">${esc(tr('forgot'))}</a>`:esc(tr('forgot'));}
   if(PMODE&&PDATA)renderParent();
+  if(typeof stuLangApply==='function')stuLangApply();
 }
 function setLang(l){_lsSet('lang',l==='ar'?'ar':'en');applyLang();}
 
@@ -466,7 +467,7 @@ function launchApp(){
 
   if(CR==='teacher'||CR==='assistant') loadSettings();
 const faqBtn=document.getElementById('faq-add-btn');if(faqBtn)faqBtn.style.display=(CR==='teacher'||CR==='assistant')?'':'none';
-  document.body.dataset.role=CR||''; applyBrand(); buildBnav(); renderDashboard(); updateSbProg(); updateDots(); animateIn();
+  document.body.dataset.role=CR||''; applyBrand(); buildBnav(); renderDashboard(); updateSbProg(); updateDots(); animateIn(); stuLangApply();
 }
 
 function logout(){
@@ -484,6 +485,7 @@ function logout(){
   document.querySelector('.sbi[data-p="dashboard"]').classList.add('active');
   document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
   document.getElementById('page-dashboard').classList.add('active');
+  stuLangApply();
 }
 
 // ═══════════════════════════════════════════════════
