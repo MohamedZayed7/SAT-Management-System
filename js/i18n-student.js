@@ -46,7 +46,7 @@ const STU_AR={
  'Upload payment screenshot':'ارفع صورة التحويل','After transferring, upload a screenshot here. Your teacher will review and grant access.':'بعد التحويل ارفع صورة هنا، وسيراجعها المدرس ويفتح لك الدروس.',
  'Amount paid (EGP) *':'المبلغ المدفوع (جنيه) *','Payment method *':'طريقة الدفع *','Instapay':'إنستاباي','Vodafone Cash':'فودافون كاش',
  'Orange Cash':'أورنج كاش','Etisalat Cash':'اتصالات كاش','Other':'أخرى','Lesson # (if for specific lesson)':'رقم الدرس (لو الدفع لدرس معين)',
- 'Note (optional)':'ملاحظة (اختياري)','Payment screenshot *':'صورة التحويل *','Click to upload screenshot':'اضغط لرفع الصورة','JPG, PNG supported':'يقبل JPG و PNG',
+ 'Note (optional)':'ملاحظة (اختياري)','general = 0':'عام = 0','Payment screenshot *':'صورة التحويل *','Click to upload screenshot':'اضغط لرفع الصورة','JPG, PNG supported':'يقبل JPG و PNG',
  'Submit payment for review':'أرسل الدفع للمراجعة','My submitted payments':'المدفوعات التي أرسلتها','Amount':'المبلغ','Method':'الطريقة',
  'General':'عام','Approved':'تم القبول','Rejected':'مرفوض','Pending review':'قيد المراجعة','Paid':'مدفوع','Partial':'مدفوع جزئياً','Unpaid':'غير مدفوع',
  'Amount required':'المبلغ مطلوب','Please upload a payment screenshot':'برجاء رفع صورة التحويل','Not connected — please refresh and try again':'لا يوجد اتصال — أعد تحميل الصفحة وحاول مرة أخرى',
@@ -71,7 +71,7 @@ const STU_AR={
  'Add a screenshot of your Bluebook score page.':'أضف صورة صفحة الدرجة في Bluebook.','Bluebook practice test':'اختبار Bluebook التجريبي',
  'Result submitted — your teacher will check it':'تم إرسال النتيجة — سيراجعها المدرس',
  // FAQ page header + general
- 'FAQ — How it works':'أسئلة شائعة — كيف يعمل الموقع','Save':'حفظ','Cancel':'إلغاء','Close':'إغلاق',
+ 'Bilingual EN + AR · editable from Manage Course':'بالعربي والإنجليزي','FAQ — How it works':'أسئلة شائعة — كيف يعمل الموقع','Save':'حفظ','Cancel':'إلغاء','Close':'إغلاق',
  'Your login expired — please sign in again':'انتهت جلستك — برجاء تسجيل الدخول مرة أخرى',
  'No internet — your change will save when you reconnect':'لا يوجد إنترنت — سيتم الحفظ عند عودة الاتصال'
 };
@@ -86,7 +86,9 @@ const STU_AR_RX=[
  [/^Next SAT — (.+)$/,m=>'امتحان SAT القادم — '+m[1]],
  [/^Extra: (.+)$/,m=>'إضافية: '+m[1]],
  [/^Not submitted: (.+)$/,m=>'لم يتم الإرسال: '+m[1]],
- [/^(\d+) EGP$/,m=>m[1]+' جنيه'],
+ [/^([\d,]+) EGP$/,m=>m[1]+' جنيه'],
+ [/^(\d+)% of lessons taught$/,m=>m[1]+'٪ من الدروس تم شرحها'],
+ [/^(\d+) homeworks? marked$/,m=>m[1]+' واجب تم تصحيحه'],
  [/^([\d,]+) EGP each$/,m=>m[1]+' جنيه للحصة'],
  [/^Outstanding: ([\d,]+) EGP$/,m=>'المتبقي: '+m[1]+' جنيه'],
  [/^Likely (\d+) – (\d+)$/,m=>'غالباً '+m[1]+' – '+m[2]],
