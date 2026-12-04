@@ -46,7 +46,7 @@ const STU_AR={
  'Upload payment screenshot':'ارفع صورة التحويل','After transferring, upload a screenshot here. Your teacher will review and grant access.':'بعد التحويل ارفع صورة هنا، وسيراجعها المدرس ويفتح لك الدروس.',
  'Amount paid (EGP) *':'المبلغ المدفوع (جنيه) *','Payment method *':'طريقة الدفع *','Instapay':'إنستاباي','Vodafone Cash':'فودافون كاش',
  'Orange Cash':'أورنج كاش','Etisalat Cash':'اتصالات كاش','Other':'أخرى','Lesson # (if for specific lesson)':'رقم الدرس (لو الدفع لدرس معين)',
- 'Note (optional)':'ملاحظة (اختياري)','general = 0':'عام = 0','Payment screenshot *':'صورة التحويل *','Click to upload screenshot':'اضغط لرفع الصورة','JPG, PNG supported':'يقبل JPG و PNG',
+ 'Note (optional)':'ملاحظة (اختياري)','0 = general':'0 = عام','Payment screenshot *':'صورة التحويل *','Click to upload screenshot':'اضغط لرفع الصورة','JPG, PNG supported':'يقبل JPG و PNG',
  'Submit payment for review':'أرسل الدفع للمراجعة','My submitted payments':'المدفوعات التي أرسلتها','Amount':'المبلغ','Method':'الطريقة',
  'General':'عام','Approved':'تم القبول','Rejected':'مرفوض','Pending review':'قيد المراجعة','Paid':'مدفوع','Partial':'مدفوع جزئياً','Unpaid':'غير مدفوع',
  'Amount required':'المبلغ مطلوب','Please upload a payment screenshot':'برجاء رفع صورة التحويل','Not connected — please refresh and try again':'لا يوجد اتصال — أعد تحميل الصفحة وحاول مرة أخرى',
