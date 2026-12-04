@@ -295,7 +295,7 @@ async function impFromLink(btn){
 }
 let _xlsxP=null;
 function _loadXlsx(){if(window.XLSX)return Promise.resolve();if(_xlsxP)return _xlsxP;
-  _xlsxP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=res;s.onerror=()=>{_xlsxP=null;rej(new Error('net'));};document.head.appendChild(s);});return _xlsxP;}
+  _xlsxP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.integrity='sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw';s.crossOrigin='anonymous';s.onload=res;s.onerror=()=>{_xlsxP=null;rej(new Error('net'));};document.head.appendChild(s);});return _xlsxP;}
 async function impFromFile(inp){const f=inp.files&&inp.files[0]; if(!f)return;
   try{ if(/\.(xlsx|xls)$/i.test(f.name)){toast2('Reading Excel file…');await _loadXlsx();
         const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];
@@ -352,7 +352,7 @@ function reportHTML(R,lang){
 }
 let _h2p=null;
 function loadH2P(){if(window.html2pdf)return Promise.resolve();if(_h2p)return _h2p;
-  _h2p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.14.0/dist/html2pdf.bundle.min.js';s.onload=res;s.onerror=()=>{_h2p=null;rej(new Error('Could not load the PDF tool. Check your internet.'));};document.head.appendChild(s);});
+  _h2p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.14.0/dist/html2pdf.bundle.min.js';s.integrity='sha384-EaWTV/aVUkLz3tfwg3+5ycX7Q/d9ET9ruOKUgUuFIRUCfzHO1eo2J62a844iWPmY';s.crossOrigin='anonymous';s.onload=res;s.onerror=()=>{_h2p=null;rej(new Error('Could not load the PDF tool. Check your internet.'));};document.head.appendChild(s);});
   return _h2p;}
 async function reportPdf(R,lang,mode){
   await loadH2P();
