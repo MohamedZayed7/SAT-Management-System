@@ -56,7 +56,7 @@ function renderLB(n,ld){
       <div class="fg2" style="margin-bottom:10px">
         <div class="fg"><label class="fl">Google Form homework link</label>
           <input type="url" value="${esc(ld.hwLink)}" placeholder="https://forms.gle/..." onchange="slF(${n},'hwLink',this.value)"></div>
-        <div class="fg"><label class="fl">Fallback recording link <span style="font-size:10px;color:var(--text3)">(Zoom recordings are added per group automatically)</span></label>
+        <div class="fg"><label class="fl">Fallback recording link <span style="font-size:11px;color:var(--text3)">(Zoom recordings are added per group automatically)</span></label>
           <input type="url" value="${esc(ld.recLink||'')}" placeholder="https://drive.google.com/..." onchange="slF(${n},'recLink',this.value)"></div>
       </div>
       ${myClassId()?`<div style="font-size:11px;color:var(--text3);margin:2px 0 6px">What ${esc(clsName(myClassId())||'this group')} sees:</div>${recBlock(recFor(n))}${hwBlock(ld,n)}`:''}
@@ -175,7 +175,7 @@ function buildSessCard(s,isPast){
     ${isOpen?`<div style="padding:0 16px 14px;border-top:1px solid var(--border)">
       <div class="fg2" style="margin-top:12px">
         <div class="fg"><label class="fl">Zoom link</label><input type="url" value="${esc(s.zoom||'')}" onchange="updS('${s.id}','zoom',this.value)" placeholder="https://zoom.us/j/..."></div>
-        <div class="fg"><label class="fl">Recording link${s.recAuto?' <span style="font-size:10px;color:var(--text3)">(from Zoom)</span>':''}</label><input type="url" value="${esc(s.rec||'')}" onchange="updS('${s.id}','rec',this.value)" placeholder="Drive / YouTube..."></div>
+        <div class="fg"><label class="fl">Recording link${s.recAuto?' <span style="font-size:11px;color:var(--text3)">(from Zoom)</span>':''}</label><input type="url" value="${esc(s.rec||'')}" onchange="updS('${s.id}','rec',this.value)" placeholder="Drive / YouTube..."></div>
       </div>
       <div class="fg" style="max-width:260px"><label class="fl">Recording passcode</label><input type="text" value="${esc(s.recPass||'')}" onchange="updS('${s.id}','recPass',this.value)" placeholder="Shown under the recording"></div>
       <div class="fg" style="max-width:200px"><label class="fl">Payment gate lesson #</label>
@@ -724,7 +724,7 @@ function renderClassesList(){
       return`<tr><td><input type="text" value="${esc(c.name)}" onchange="updClass('${c.id}','name',this.value)"></td>
       <td>G${esc(c.grade)}</td>
       <td><select onchange="updClass('${c.id}','satDate',this.value)"><option value="">Not set</option>${SAT_DATES.map(x=>`<option value="${x.d}" ${x.d===c.satDate?'selected':''}>${x.l}</option>`).join('')}</select></td>
-      <td>${n} / ${rateCard().max||8}<div style="font-size:10px;color:var(--text3)">${rateFor(Math.max(n,1))} EGP each</div></td><td>${d}/${LESSONS.length}</td>
+      <td>${n} / ${rateCard().max||8}<div style="font-size:11px;color:var(--text3)">${rateFor(Math.max(n,1))} EGP each</div></td><td>${d}/${LESSONS.length}</td>
       <td><button class="btn bxs bd" onclick="delClass('${c.id}')">Del</button></td></tr>`;}).join('')}</tbody></table>`
     :'<div class="empty" style="padding:14px">No groups yet</div>';
 }

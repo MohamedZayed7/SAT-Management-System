@@ -176,7 +176,7 @@ function renderDashboard(){
 
     document.getElementById('dash-stats-row').innerHTML=`<div class="stats3">
       <div class="stat">
-        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Student ID</div>
+        <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Student ID</div>
         <div class="sid-badge" style="display:inline-flex"><span class="sid-label">ID</span>${esc(CU.id)}</div>
       </div>
       <div class="stat"><div class="sv">${att}</div><div class="sl">Sessions attended</div>
@@ -243,10 +243,10 @@ function renderDashboard(){
         const att2=CU.attendance&&CU.attendance[l.n];
         const paid=isPaid(CU.id,l.n); const open=lessonOpen(l.n);
         return`<div style="display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid var(--border)">
-          <span class="bge ${DI[l.d]?.c||'bgray'}" style="font-size:9px;min-width:24px;justify-content:center">L${l.n}</span>
+          <span class="bge ${DI[l.d]?.c||'bgray'}" style="font-size:11px;min-width:24px;justify-content:center">L${l.n}</span>
           <span style="font-size:12px;color:var(--text);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(l.title)}</span>
           <span class="bge ${att2?'bgr':'bgray'}" style="flex-shrink:0">${att2?'Attended':!open?'Upcoming':'—'}</span>
-          ${open&&!paid?'<span class="bge br" style="font-size:9px;flex-shrink:0">🔒 Locked</span>':''}
+          ${open&&!paid?'<span class="bge br" style="font-size:11px;flex-shrink:0">🔒 Locked</span>':''}
         </div>`;}).join('');
 
     if(cdTarget){

@@ -183,9 +183,9 @@ function renderMyScore(){
     </div>
     ${appr.length?`<div class="card cp" style="margin-bottom:12px"><div class="st" style="margin-bottom:10px">My progress</div>
       <div style="display:flex;align-items:flex-end;gap:6px;height:120px">${appr.slice(-10).map(r=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end">
-        <div style="font-size:10px;color:var(--text2)">${r.score}</div><div class="prb" style="width:100%;max-width:34px;height:${Math.max(6,Math.round((r.score-200)/(mx-200)*90))}px;background:var(--accent);border-radius:6px 6px 2px 2px;animation:none;transform-origin:bottom"></div></div>`).join('')}</div></div>`:''}
+        <div style="font-size:11px;color:var(--text2)">${r.score}</div><div class="prb" style="width:100%;max-width:34px;height:${Math.max(6,Math.round((r.score-200)/(mx-200)*90))}px;background:var(--accent);border-radius:6px 6px 2px 2px;animation:none;transform-origin:bottom"></div></div>`).join('')}</div></div>`:''}
     ${mine.length?`<div class="card"><table class="tbl"><thead><tr><th>Test</th><th>M1</th><th>M2</th><th>Score</th><th>Status</th></tr></thead><tbody>
-      ${mine.map(r=>`<tr><td>${esc(r.test_name||'—')}</td><td>${r.m1}</td><td>${r.m2} <span style="color:var(--text3);font-size:10px">${r.route}</span></td><td style="font-weight:600">${r.score}</td><td>${bbStatus(r.status)}</td></tr>`).join('')}</tbody></table></div>`:''}
+      ${mine.map(r=>`<tr><td>${esc(r.test_name||'—')}</td><td>${r.m1}</td><td>${r.m2} <span style="color:var(--text3);font-size:11px">${r.route}</span></td><td style="font-weight:600">${r.score}</td><td>${bbStatus(r.status)}</td></tr>`).join('')}</tbody></table></div>`:''}
   </div></div>`;
 }
 let _bbBusy=false;
@@ -209,7 +209,7 @@ function renderPredictorAdmin(){
   const el=document.getElementById('predictor-content'); const acc=predAccuracy();
   const pend=bbResults.filter(r=>r.status==='pending'); const rest=bbResults.filter(r=>r.status!=='pending').slice().reverse();
   const row=r=>{const p=predictWith(bbModel.filter(d=>!(d[0]===r.m1&&d[2]===r.m2&&d[3]===r.score)),r.m1,r.route==='harder',r.m2);
-    return`<tr><td style="font-weight:600">${esc((r.student_name||r.student_id).split(' ').slice(0,2).join(' '))}</td><td>${esc(r.test_name||'—')}</td><td>${r.m1}</td><td>${r.m2} <span style="color:var(--text3);font-size:10px">${r.route}</span></td>
+    return`<tr><td style="font-weight:600">${esc((r.student_name||r.student_id).split(' ').slice(0,2).join(' '))}</td><td>${esc(r.test_name||'—')}</td><td>${r.m1}</td><td>${r.m2} <span style="color:var(--text3);font-size:11px">${r.route}</span></td>
       <td style="font-weight:600">${r.score}</td><td style="color:${Math.abs(p-r.score)<=30?'var(--green)':'var(--amber)'}">${p}</td>
       <td style="white-space:nowrap"><button class="btn bxs" onclick="viewBB('${r.id}')">Screenshot</button>
       ${r.status==='pending'?`<button class="btn bxs bg2" onclick="decideBB('${r.id}',true)">Approve</button><button class="btn bxs bd" onclick="decideBB('${r.id}',false)">Reject</button>`:bbStatus(r.status)}</td></tr>`;};

@@ -16,7 +16,7 @@ function renderMySchedule(){
     const tl=s.type==='lesson'?'Session 1 — New lesson':s.type==='review'?'Session 2 — HW review + next lesson':s.type==='quiz'?'Quiz':'Full exam';
     html+=`<div class="card" style="margin-bottom:10px;border-left:3px solid ${paid?tc:'var(--red)'}">
       <div style="display:flex;align-items:flex-start;gap:14px;padding:14px 16px">
-        <div style="text-align:center;min-width:44px"><div style="font-size:20px;font-weight:700;color:var(--white)">${day}</div><div style="font-size:10px;color:var(--text3)">${mon}</div></div>
+        <div style="text-align:center;min-width:44px"><div style="font-size:20px;font-weight:700;color:var(--white)">${day}</div><div style="font-size:11px;color:var(--text3)">${mon}</div></div>
         <div style="flex:1">
           <div style="font-size:13px;font-weight:600">${esc(s.title)}</div>
           <div style="font-size:11px;color:var(--text3);margin-top:3px">${esc(s.time||'')} · <span style="color:${tc}">${tl}</span></div>
@@ -38,8 +38,8 @@ function renderMySchedule(){
         <span class="bge bgray">${esc(s.date||'')}</span>
         <span style="font-size:13px;flex:1">${esc(s.title)}</span>
         ${paid&&s.rec?`${s.recPass?`<code class="xcode" title="Recording passcode" onclick='copyTxt(${JSON.stringify(s.recPass).replace(/'/g,"&#39;")})'>${esc(s.recPass)}</code>`:''}<a href="${esc(s.rec)}" target="_blank"><button class="btn bxs">Recording</button></a>`:
-          !paid?'<span class="bge br" style="font-size:9px">Locked</span>':
-          '<span class="bge bgray" style="font-size:9px">No recording</span>'}
+          !paid?'<span class="bge br" style="font-size:11px">Locked</span>':
+          '<span class="bge bgray" style="font-size:11px">No recording</span>'}
       </div>`;
     });
   }
@@ -49,10 +49,10 @@ function renderMySchedule(){
     const att=CU.attendance&&CU.attendance[l.n];
     const paid=isPaid(CU.id,l.n); const open=lessonOpen(l.n);
     return`<div style="display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid var(--border)">
-      <span class="bge ${DI[l.d]?.c||'bgray'}" style="font-size:9px;min-width:24px;justify-content:center">L${l.n}</span>
+      <span class="bge ${DI[l.d]?.c||'bgray'}" style="font-size:11px;min-width:24px;justify-content:center">L${l.n}</span>
       <span style="font-size:12px;flex:1;color:var(--text)">${esc(l.title)}</span>
       <span class="bge ${att?'bgr':'bgray'}">${att?'Attended':open?'Not yet':'Upcoming'}</span>
-      ${open&&!paid?'<span class="bge br" style="font-size:9px">🔒 Locked</span>':''}
+      ${open&&!paid?'<span class="bge br" style="font-size:11px">🔒 Locked</span>':''}
     </div>`;}).join('');
   el.innerHTML=html;
 }

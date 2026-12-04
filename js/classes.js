@@ -248,7 +248,7 @@ function renderAttendance(){
   attCount();
 }
 function srRow(st,r,mx,other){const a=r.a||(st.attendance&&st.attendance[(sessions.find(y=>y.id===attSessId)||{}).lessonNum]?'P':'');
-  return `<div class="sr-row" data-sid="${esc(st.id)}"><div style="flex:1;min-width:0;font-weight:500">${esc(st.name.split(' ').slice(0,2).join(' '))} <span style="font-size:10px;color:var(--text3)">${esc(st.id)}</span>${other?' <span style="font-size:10px;color:var(--amber)">(other group)</span>':''}</div>
+  return `<div class="sr-row" data-sid="${esc(st.id)}"><div style="flex:1;min-width:0;font-weight:500">${esc(st.name.split(' ').slice(0,2).join(' '))} <span style="font-size:11px;color:var(--text3)">${esc(st.id)}</span>${other?' <span style="font-size:11px;color:var(--amber)">(other group)</span>':''}</div>
     <div class="seg seg3"><span data-v="P" class="${a==='P'?'on':''}" onclick="srSet(this,'P')">Present</span><span data-v="L" class="${a==='L'?'on':''}" onclick="srSet(this,'L')">Late</span><span data-v="A" class="${a==='A'?'on':''}" onclick="srSet(this,'A')">Absent</span></div>
     <input type="number" min="0" max="${+r.max||mx}" step="0.5" class="sr-hw" value="${esc(r.hw??'')}" ${r.max?`data-max="${+r.max}"`:''} placeholder="HW" onchange="attSave()"></div>`;}
 function attCount(){const rows=[...document.querySelectorAll('#sr-list .sr-row')];const m=rows.filter(r=>r.querySelector('.seg .on')).length;
@@ -319,13 +319,13 @@ function reportHTML(R,lang){
   const t=RT[lang], acc=(R.brand&&R.brand.accent)||'#c9a84c', nm=(R.brand&&R.brand.name)||'Mohamed Zayed', sub=(R.brand&&R.brand.sub)||'SAT Math';
   const ini=nm.split(' ').map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
   const A=R.attendance||{}, H=R.hw||{}, Q=R.quiz||{}; const attP=A.total?Math.round(A.present/A.total*100):null;
-  const card=(l,v,n,w)=>`<div style="border:1px solid #e6e1d4;border-radius:10px;padding:10px;background:#fcfaf5"><div style="font-size:10px;color:#77736a">${l}</div>
-    <div style="font-size:22px;font-weight:700;color:${acc};margin:3px 0">${v==null?'—':v+'%'}</div><div style="font-size:10px;color:#77736a">${n}</div>
+  const card=(l,v,n,w)=>`<div style="border:1px solid #e6e1d4;border-radius:10px;padding:10px;background:#fcfaf5"><div style="font-size:11px;color:#77736a">${l}</div>
+    <div style="font-size:22px;font-weight:700;color:${acc};margin:3px 0">${v==null?'—':v+'%'}</div><div style="font-size:11px;color:#77736a">${n}</div>
     <div style="height:5px;background:#eee8da;border-radius:5px;margin-top:6px;overflow:hidden"><div style="height:5px;width:${v||0}%;background:${acc}"></div></div></div>`;
   const th=a=>`<tr>${a.map(x=>`<th style="text-align:start;color:#77736a;font-weight:600;padding:5px 4px;border-bottom:1px solid #e6e1d4">${x}</th>`).join('')}</tr>`;
   const td=a=>`<tr>${a.map(x=>`<td style="padding:5px 4px;border-bottom:1px solid #f1ede4">${x}</td>`).join('')}</tr>`;
   const sec=(h,rows)=>`<div style="color:${acc};filter:brightness(.75);font-weight:700;font-size:13px;margin:14px 0 4px">${h}</div>${rows}`;
-  const tbl=(head,body)=>body.length?`<table style="width:100%;border-collapse:collapse;font-size:10.5px">${th(head)}${body.join('')}</table>`:`<div style="font-size:10.5px;color:#9a958a;padding:4px">${t.noData}</div>`;
+  const tbl=(head,body)=>body.length?`<table style="width:100%;border-collapse:collapse;font-size:11px">${th(head)}${body.join('')}</table>`:`<div style="font-size:11px;color:#9a958a;padding:4px">${t.noData}</div>`;
   return `<div dir="${t.dir}" style="width:794px;min-height:1123px;box-sizing:border-box;background:#fff;color:#1b1b1b;padding:40px 44px;font-family:-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;font-size:12px;display:flex;flex-direction:column">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:14px;border-bottom:3px solid ${acc}">
     <div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:44px;border-radius:50%;background:#17130a;color:${acc};display:flex;align-items:center;justify-content:center;font-weight:700">${esc(ini)}</div>
@@ -334,9 +334,9 @@ function reportHTML(R,lang){
   </div>
   <div style="font-size:21px;font-weight:700;margin:18px 0 8px">${esc(R.student.name)}</div>
   <div style="display:flex;gap:34px;flex-wrap:wrap;margin-bottom:14px">
-    <div><div style="font-size:10px;color:#77736a">${t.id}</div><b>${esc(R.student.id)}</b></div>
-    <div><div style="font-size:10px;color:#77736a">${t.grp}</div><b>${esc(R.student.group||'—')}</b></div>
-    <div><div style="font-size:10px;color:#77736a">${t.par}</div><b dir="ltr">${esc([R.student.parentName,R.student.parentPhone].filter(Boolean).join(' · ')||'—')}</b></div></div>
+    <div><div style="font-size:11px;color:#77736a">${t.id}</div><b>${esc(R.student.id)}</b></div>
+    <div><div style="font-size:11px;color:#77736a">${t.grp}</div><b>${esc(R.student.group||'—')}</b></div>
+    <div><div style="font-size:11px;color:#77736a">${t.par}</div><b dir="ltr">${esc([R.student.parentName,R.student.parentPhone].filter(Boolean).join(' · ')||'—')}</b></div></div>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
     ${card(t.att,attP,A.total?`${A.present} ${t.of} ${A.total} ${t.ses}`:t.noData,attP)}
     ${card(t.hw,H.avg,H.groupAvg!=null?`${t.ga}: ${H.groupAvg}%`:'',H.avg)}
@@ -346,7 +346,7 @@ function reportHTML(R,lang){
   ${sec(t.qzT,tbl([t.ls,t.mk,t.ga],(Q.rows||[]).map(r=>td([esc(r.title),`<span dir="ltr">${+r.score} / ${+r.max}</span>`,r.groupAvg!=null?`<span dir="ltr">${r.groupAvg}</span>`:'—']))))}
   ${sec(t.atT,tbl([t.d,t.ls,t.st],(A.rows||[]).slice().reverse().map(r=>td([rDate(r.date,lang),esc(r.title),r.status==='P'?`<span style="color:#2f7a52;font-weight:600">${t.pr}</span>`:r.status==='L'?`<span style="color:#b7791f;font-weight:600">${t.lt}</span>`:`<span style="color:#b23b3b;font-weight:600">${t.ab}</span>`]))))}
   ${R.note?`<div style="margin-top:16px;border-inline-start:4px solid ${acc};background:#fcfaf5;padding:10px 12px;border-radius:4px;color:#333"><b>${t.note}:</b> ${esc(R.note)}</div>`:''}
-  <div style="margin-top:auto;padding-top:12px;border-top:1px solid #eee8da;display:flex;justify-content:space-between;color:#9a958a;font-size:9.5px">
+  <div style="margin-top:auto;padding-top:12px;border-top:1px solid #eee8da;display:flex;justify-content:space-between;color:#9a958a;font-size:11px">
     <span>${t.gen} ${rFull(String(R.generated||new Date().toISOString()).slice(0,10),lang)} · ${esc(nm)} — ${esc(sub)}</span></div>
   </div>`;
 }
@@ -477,7 +477,7 @@ function previewImport(){
   IMP={rows,max:rows[0]?rows[0].max:null};
   const inSess=new Set(aud.map(x=>x.id));
   out.innerHTML=`<table class="tbl" style="margin-top:8px"><thead><tr><th>In sheet</th><th>Mark</th><th>Matched student</th><th></th></tr></thead><tbody>
-    ${rows.map((r,k)=>`<tr style="${r.dup?'opacity:.45':''}"><td>${esc(r.nm||'—')}<div style="font-size:10px;color:var(--text3)">ID ${esc(r.sid||'—')}</div></td>
+    ${rows.map((r,k)=>`<tr style="${r.dup?'opacity:.45':''}"><td>${esc(r.nm||'—')}<div style="font-size:11px;color:var(--text3)">ID ${esc(r.sid||'—')}</div></td>
       <td>${r.score} / ${r.max}</td>
       <td><select style="width:auto;min-width:150px" onchange="IMP.rows[${k}].st=students.find(x=>x.id===this.value)||null;IMP.rows[${k}].how='you'">
         <option value="">— skip —</option>${students.map(x=>`<option value="${esc(x.id)}" ${r.st&&r.st.id===x.id?'selected':''}>${esc(x.name)} (${esc(x.id)})</option>`).join('')}</select></td>

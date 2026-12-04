@@ -27,7 +27,7 @@ function renderManageCourse(){
             <input type="text" value="${esc(l.q||'1–2')}" style="width:70px" placeholder="q's" onchange="updateLesson(${i},'q',this.value)">
           </div>
           <div style="display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap">
-            <span style="font-size:10px;color:var(--text3)">Show to:</span>
+            <span style="font-size:11px;color:var(--text3)">Show to:</span>
             ${gchip(hasGrade(l,'10'),'G10',`toggleLessonGrade(${i},'10')`)}
             ${gchip(hasGrade(l,'11'),'G11',`toggleLessonGrade(${i},'11')`)}
             ${gchip(hasGrade(l,'12'),'G12',`toggleLessonGrade(${i},'12')`)}
@@ -57,7 +57,7 @@ function renderManageCourse(){
         </div>
       </div>
       <div style="display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap">
-        <span style="font-size:10px;color:var(--text3)">Show to:</span>
+        <span style="font-size:11px;color:var(--text3)">Show to:</span>
         ${gchip(hasGrade(q,'10'),'G10',`toggleQuizGrade(${i},'10')`)}
         ${gchip(hasGrade(q,'11'),'G11',`toggleQuizGrade(${i},'11')`)}
         ${gchip(hasGrade(q,'12'),'G12',`toggleQuizGrade(${i},'12')`)}
@@ -99,7 +99,7 @@ function updateQuizAfter(i,val){
 }
 function hasGrade(o,g){return (o.grades||[]).map(String).includes(String(g));}
 function gchip(on,label,onclick){
-  return `<span onclick="${onclick}" style="cursor:pointer;user-select:none;font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;${on?'background:var(--green-bg);color:var(--green);border:1px solid var(--green-dim)':'background:transparent;color:var(--text3);border:1px solid var(--border2)'}">${on?'✓ ':''}${label}</span>`;
+  return `<span onclick="${onclick}" style="cursor:pointer;user-select:none;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;${on?'background:var(--green-bg);color:var(--green);border:1px solid var(--green-dim)':'background:transparent;color:var(--text3);border:1px solid var(--border2)'}">${on?'✓ ':''}${label}</span>`;
 }
 function toggleLessonGrade(i,g){
   const l=LESSONS[i]; if(!l.grades) l.grades=[];
