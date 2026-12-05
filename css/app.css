@@ -568,3 +568,6 @@ body.stu-ar #toast-el{font-family:'Noto Kufi Arabic',Tahoma,sans-serif}
 /* tap ripple (added by JS on .btn/.logout/.bni) */
 .rpl{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.22;transform:scale(0);animation:rpl .55s ease-out forwards}
 @keyframes rpl{to{transform:scale(2.6);opacity:0}}
+
+/* Lesson picker in payment tables */
+.tbl select.pay-ls{width:auto;min-width:0;padding:3px 22px 3px 8px;font-size:12px;max-width:130px;cursor:pointer}
