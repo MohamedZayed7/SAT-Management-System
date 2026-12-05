@@ -239,6 +239,7 @@ function renderAttendance(){
   if(!x){document.getElementById('sr-title').textContent='Add sessions in Schedule first.';return;}
   const st0=_attStart(x), ago=now-st0;
   document.getElementById('sr-title').textContent=(ago<0?'Starts '+leftTxt(st0).replace(' left',' from now'):ago<3*3600000?'Started '+Math.max(1,Math.round(ago/60000))+' min ago':'')+(x.lessonNum?(ago<0||ago<3*3600000?' · ':'')+'Lesson '+x.lessonNum:'');
+  attHwLink(x,st0);
   const rec=sessRecords[x.id]||{}; const mx=+((lessonData[x.lessonNum]||{}).hwMax)||10; const aud=sessAudience(x);
   document.getElementById('sr-max').textContent=mx;
   const ib=document.getElementById('imp-box'); if(ib.dataset.sid!==x.id){ib.style.display='none';ib.dataset.sid=x.id;document.getElementById('imp-text').value='';document.getElementById('imp-prev').innerHTML='';document.getElementById('imp-file').value='';}
@@ -247,6 +248,19 @@ function renderAttendance(){
   document.getElementById('sr-list').innerHTML=[...aud,...extra].map(st=>srRow(st,rec[st.id]||{},mx,!ids.has(st.id))).join('');
   attCount();
 }
+// homework link for the selected session's lesson (same link the Curriculum tab shows)
+function attHwLink(x,st0){const el=document.getElementById('sr-hwl'); if(!el)return;
+  const n=+x.lessonNum, ld=n?(lessonData[n]||{}):{};
+  if(!n){el.innerHTML='';return;}
+  if(!ld.hwLink){el.innerHTML=`<div class="xrow" style="margin-top:10px;font-size:12px;color:var(--text3)"><span class="xic">✎</span>No homework link for Lesson ${n} yet — add it in Curriculum → Lesson ${n} → Google Form homework link</div>`;return;}
+  const nx=(typeof grpSess==='function'?grpSess(x.classId).map(sessStart):[]).find(d=>d&&+d>+st0);
+  el.innerHTML=`<div class="xbox" style="margin:10px 0 0"><div class="xrow" style="flex-wrap:wrap;row-gap:8px"><span class="xic">✎</span><div style="flex:1;min-width:180px"><div class="xt">Homework · Lesson ${n}</div>
+    <div class="xs">${nx?'Due before next session · '+esc(fmtDue(nx)):'Due before the next session'}</div></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a href="${esc(ld.hwLink)}" target="_blank" rel="noopener"><button class="btn bsm bg2">Open form</button></a>
+    <button class="btn bsm" onclick="attCopyHw()">Copy link</button></div></div></div>`;}
+function attCopyHw(){const x=sessions.find(y=>y.id===attSessId); const u=x&&(lessonData[x.lessonNum]||{}).hwLink; if(!u)return;
+  const ok=()=>toast2('Homework link copied');
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(u).then(ok,()=>prompt('Copy the homework link:',u));else prompt('Copy the homework link:',u);}
 function srRow(st,r,mx,other){const a=r.a||(st.attendance&&st.attendance[(sessions.find(y=>y.id===attSessId)||{}).lessonNum]?'P':'');
   return `<div class="sr-row" data-sid="${esc(st.id)}"><div style="flex:1;min-width:0;font-weight:500">${esc(st.name.split(' ').slice(0,2).join(' '))} <span style="font-size:11px;color:var(--text3)">${esc(st.id)}</span>${other?' <span style="font-size:11px;color:var(--amber)">(other group)</span>':''}</div>
     <div class="seg seg3"><span data-v="P" class="${a==='P'?'on':''}" onclick="srSet(this,'P')">Present</span><span data-v="L" class="${a==='L'?'on':''}" onclick="srSet(this,'L')">Late</span><span data-v="A" class="${a==='A'?'on':''}" onclick="srSet(this,'A')">Absent</span></div>
