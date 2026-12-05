@@ -1,5 +1,7 @@
 // STUDENT — MY SCHEDULE
 // ═══════════════════════════════════════════════════
+// Lesson shown for a submitted payment: the teacher may have changed it after approval.
+function payReqLesson(r){const p=payments.find(x=>x.requestId===r.id);return +(p?p.lesson:r.lesson)||0;}
 function renderMySchedule(){
   const el=document.getElementById('my-sch-content'); if(!el) return;
   const myGrp=CU.group||'online';
@@ -162,7 +164,7 @@ function renderMyPaymentsList(){
       <td>${r.date||'—'}</td>
       <td>${(+r.amount||0).toLocaleString()} EGP</td>
       <td>${esc(r.method||'—')}</td>
-      <td>${r.extraId?'Extra: '+esc((extras.find(x=>x.id===r.extraId)||{}).title||'—'):r.lesson?'Lesson '+r.lesson:'General'}</td>
+      <td>${r.extraId?'Extra: '+esc((extras.find(x=>x.id===r.extraId)||{}).title||'—'):payReqLesson(r)?'Lesson '+payReqLesson(r):'General'}</td>
       <td style="color:${r.status==='approved'?'var(--green)':r.status==='rejected'?'var(--red)':'var(--amber)'}; font-weight:600">${r.status==='approved'?'Approved':r.status==='rejected'?'Rejected':'Pending review'}</td>
     </tr>`).join('')}
     </tbody></table></div>`;

@@ -378,7 +378,7 @@ function openStuView(sid){
         ${payments.filter(p=>p.studentId===sid).map(p=>`<tr>
           <td>${p.date||'—'}</td>
           <td style="color:var(--green);font-weight:600">${(+p.amount||0).toLocaleString()} EGP</td>
-          <td>${esc(p.method||'—')}</td><td>${p.lesson||'General'}</td><td>${esc(p.note)}</td>
+          <td>${esc(p.method||'—')}</td><td>${payLessonSel(p)}</td><td>${esc(p.note)}</td>
           <td><button class="btn bxs bd" onclick="delPay('${p.id}','${sid}')">Del</button></td>
         </tr>`).join('')}</tbody></table>`:
         '<div style="font-size:12px;color:var(--text3)">No payments recorded</div>'}
@@ -416,6 +416,22 @@ function deleteStu(sid){
   payRequests=payRequests.filter(r=>r.studentId!==sid);
   sv('students',students); sv('payments',payments);
   closeModal('m-stu-view'); renderStudents(); toast2('Student deleted');
+}
+
+// Lesson a payment unlocks: "General" opens every lesson, a number opens only that lesson.
+// Editable so a student's mistaken "General" payment can be narrowed to the right lesson.
+function payLessonSel(p){
+  if(p.extraId) return 'Extra: '+esc((extras.find(x=>x.id===p.extraId)||{}).title||'—');
+  const cur=+p.lesson||0;
+  const opts=[{n:0,t:'General'}].concat(LESSONS.map(l=>({n:+l.n,t:'Lesson '+l.n})));
+  if(cur&&!opts.some(o=>o.n===cur)) opts.push({n:cur,t:'Lesson '+cur});
+  return `<select class="pay-ls" title="Which lesson this payment unlocks" onchange="setPayLesson('${esc(p.id)}',this.value)">${opts.map(o=>`<option value="${o.n}"${o.n===cur?' selected':''}>${esc(o.t)}</option>`).join('')}</select>`;
+}
+function setPayLesson(pid,v){
+  const p=payments.find(x=>x.id===pid); if(!p) return;
+  const n=+v||0; p.lesson=n||null;
+  sv('payments',payments);
+  toast2(n?'Payment now unlocks Lesson '+n+' only':'Payment now unlocks all lessons');
 }
 
 function delPay(pid,sid){
@@ -566,7 +582,7 @@ function renderPayHistory(){
       <td>${p.date||'—'}</td>
       <td style="color:var(--green);font-weight:600">${(+p.amount||0).toLocaleString()}</td>
       <td>${esc(p.method||'—')}</td>
-      <td>${p.lesson||'General'}</td>
+      <td>${payLessonSel(p)}</td>
       <td>${esc(p.note||'')}</td>
       <td><button class="btn bxs bd" onclick="delPayG('${p.id}')">Del</button></td>
     </tr>`;}).join('')}
