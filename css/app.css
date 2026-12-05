@@ -57,8 +57,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-seri
 .pw{height:3px;background:var(--border2);border-radius:2px;margin-bottom:6px}
 .pb2{height:3px;border-radius:2px;transition:width .3s;background:var(--white)}
 .sbpt{font-size:11px;color:var(--text3);margin-bottom:4px}
-.logout{font-size:12px;color:var(--text3);cursor:pointer;padding:4px 0}
-.logout:hover{color:var(--red)}
 
 /* MAIN */
 .main{flex:1;overflow:auto}
@@ -536,3 +534,37 @@ body.stu-ar #toast-el{font-family:'Noto Kufi Arabic',Tahoma,sans-serif}
   #app[dir=rtl] .sb{left:auto;right:0;transform:translateX(100%)}
   #app[dir=rtl] .sb.mob-open{transform:translateX(0)}
 }
+
+/* ─── ALWAYS-VISIBLE SIGN OUT + BUTTON MOTION ─── */
+/* sidebar stays on screen; only the menu list scrolls, so the footer (and Sign out) never hides */
+.sb{position:sticky;top:0;height:100vh;height:100dvh;min-height:0;align-self:flex-start}
+.sbnav{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.sb-foot{flex-shrink:0;padding-bottom:max(14px,env(safe-area-inset-bottom));background:var(--black)}
+@media(max-width:768px){.sb{position:fixed;height:100%;height:100dvh}}
+.logout{margin-top:12px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;font:600 13px/1 inherit;font-family:inherit;color:var(--red);background:var(--red-bg);border:1px solid color-mix(in srgb,var(--red) 35%,transparent);border-radius:var(--r);cursor:pointer;position:relative;overflow:hidden;transition:transform .18s var(--ease),background .2s,border-color .2s,box-shadow .25s}
+.logout svg{width:16px;height:16px;flex-shrink:0}
+.logout .lo-ar{transition:transform .3s var(--ease)}
+.logout:hover{background:color-mix(in srgb,var(--red) 18%,transparent);border-color:var(--red);box-shadow:0 4px 16px -6px color-mix(in srgb,var(--red) 60%,transparent)}
+.logout:hover .lo-ar{transform:translateX(3px)}
+.logout:active{transform:scale(.96)}
+.logout:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+/* menu items: icon nudges, accent bar grows in */
+.sbi{position:relative;transition:background .18s,color .18s,padding .2s var(--ease)}
+.sbi svg{transition:transform .25s var(--ease),opacity .2s}
+.sbi:hover svg{transform:translateX(2px) scale(1.08);opacity:.9}
+.sbi.active svg{transform:scale(1.08)}
+/* buttons: lift on hover, press-in on tap, light sweep on main buttons */
+.btn{transition:transform .18s var(--ease),background .15s,border-color .15s,box-shadow .25s,opacity .15s}
+@media(hover:hover){.btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px -8px rgba(0,0,0,.55);border-color:var(--border3)}}
+.btn:active{transform:translateY(0) scale(.96);box-shadow:none}
+.bw{position:relative;overflow:hidden}
+.bw::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg);transition:left .6s var(--ease);pointer-events:none}
+@media(hover:hover){.bw:hover::after{left:125%}}
+.btn:focus-visible,.bni:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bni{transition:color .2s,transform .18s var(--ease)}
+.bni svg{transition:transform .3s var(--ease)}
+.bni.on svg{transform:translateY(-2px) scale(1.1)}
+.rpl-host{position:relative;overflow:hidden}
+/* tap ripple (added by JS on .btn/.logout/.bni) */
+.rpl{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.22;transform:scale(0);animation:rpl .55s ease-out forwards}
+@keyframes rpl{to{transform:scale(2.6);opacity:0}}

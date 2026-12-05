@@ -268,3 +268,16 @@ function renderDashboard(){
   }
 }
 // ═══════════════════════════════════════════════════
+
+/* tap ripple on buttons (skipped when the device asks for less motion) */
+(function(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.addEventListener('pointerdown',function(e){
+    var el=e.target.closest&&e.target.closest('.btn,.logout,.bni,.lbtn');
+    if(!el||el.disabled)return;
+    var r=el.getBoundingClientRect(),d=Math.max(r.width,r.height),s=document.createElement('span');
+    s.className='rpl';s.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';
+    el.classList.add('rpl-host');el.appendChild(s);
+    setTimeout(function(){s.remove();},600);
+  },{passive:true});
+})();
