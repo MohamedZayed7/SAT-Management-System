@@ -103,7 +103,6 @@ function renderDashboard(){
     document.getElementById('dash-sub').textContent=CR==='assistant'?'Operations overview':'Program overview';
     // RBAC: assistants see no financial data
     if(CR==='teacher'){
-      const totalFee=students.reduce((s,st)=>s+(+st.fee||0),0);
       const totalPaid=payments.reduce((s,p)=>s+(+p.amount||0),0);
       const pending=payRequests.filter(r=>r.status==='pending').length+bbResults.filter(r=>r.status==='pending').length;
       const unread=notifications.filter(n=>!n.read).length;
@@ -113,8 +112,7 @@ function renderDashboard(){
           <div class="prw" style="margin-top:8px"><div class="prb pr-w" style="width:${Math.round(d/t*100)}%"></div></div></div>
         <div class="stat has-eye" style="cursor:pointer" onclick="navTo('payments-admin')">${balEye()}
           <div class="sv" style="color:var(--green)">${money(totalPaid)}</div>
-          <div class="sl">Total collected (EGP)</div>
-          <div class="sn" style="color:var(--text3)">Remaining due: ${money(totalFee-totalPaid)} EGP</div></div>
+          <div class="sl">Total earned (EGP)</div></div>
         <div class="stat ${pending?'glowmove':''}" style="cursor:pointer" onclick="navTo(pending?'payments-admin':'notifications')">
           <div class="sv" style="color:${pending||unread?'var(--red)':'var(--white)'}">${pending+unread}</div>
           <div class="sl">Pending actions</div>

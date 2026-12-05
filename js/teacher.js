@@ -592,11 +592,9 @@ function renderPayHistory(){
 function renderPaySummary(){
   const el=document.getElementById('pay-summary-tab');
   if(!students.length){el.innerHTML='<div class="empty">No students</div>';return;}
-  const totalFee=students.reduce((s,st)=>s+(+st.fee||0),0);
   const totalPaid=payments.reduce((s,p)=>s+(+p.amount||0),0);
-  el.innerHTML=`<div class="stats3" style="margin-bottom:18px">
-    <div class="stat has-eye">${balEye()}<div class="sv" style="color:var(--green)">${money(totalPaid)}</div><div class="sl">Total collected (EGP)</div></div>
-    <div class="stat"><div class="sv" style="color:${totalFee-totalPaid>0?'var(--red)':'var(--green)'}">${money(totalFee-totalPaid)}</div><div class="sl">Remaining due (EGP)</div></div>
+  el.innerHTML=`<div class="stats3" style="margin-bottom:18px;grid-template-columns:repeat(2,1fr)">
+    <div class="stat has-eye">${balEye()}<div class="sv" style="color:var(--green)">${money(totalPaid)}</div><div class="sl">Total earned (EGP)</div></div>
     <div class="stat"><div class="sv">${students.filter(s=>{const f=+(s.fee)||0;const p=payments.filter(x=>x.studentId===s.id).reduce((a,x)=>a+(+x.amount||0),0);return f>0&&p>=f}).length}</div><div class="sl">Fully paid</div></div>
   </div>
   <div class="card"><table class="tbl"><thead><tr><th>Student</th><th>Group</th><th>Fee</th><th>Paid</th><th>Balance</th><th>Status</th><th>SAT date</th><th></th></tr></thead><tbody>
