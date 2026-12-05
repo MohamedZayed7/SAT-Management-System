@@ -111,10 +111,10 @@ function renderDashboard(){
         <div class="stat"><div class="sv">${students.length}</div><div class="sl">Students enrolled</div></div>
         <div class="stat"><div class="sv">${d}<span style="font-size:14px;color:var(--text3)">/${t}</span></div><div class="sl">Lessons done${clsName(myClassId())?' — '+esc(clsName(myClassId())):''}</div>
           <div class="prw" style="margin-top:8px"><div class="prb pr-w" style="width:${Math.round(d/t*100)}%"></div></div></div>
-        <div class="stat" style="cursor:pointer" onclick="navTo('payments-admin')">
-          <div class="sv" style="color:var(--green)">${totalPaid.toLocaleString()}</div>
-          <div class="sl">EGP collected</div>
-          <div class="sn" style="color:var(--text3)">Outstanding: ${(totalFee-totalPaid).toLocaleString()} EGP</div></div>
+        <div class="stat has-eye" style="cursor:pointer" onclick="navTo('payments-admin')">${balEye()}
+          <div class="sv" style="color:var(--green)">${money(totalPaid)}</div>
+          <div class="sl">Total collected (EGP)</div>
+          <div class="sn" style="color:var(--text3)">Remaining due: ${money(totalFee-totalPaid)} EGP</div></div>
         <div class="stat ${pending?'glowmove':''}" style="cursor:pointer" onclick="navTo(pending?'payments-admin':'notifications')">
           <div class="sv" style="color:${pending||unread?'var(--red)':'var(--white)'}">${pending+unread}</div>
           <div class="sl">Pending actions</div>

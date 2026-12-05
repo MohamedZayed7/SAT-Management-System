@@ -120,6 +120,11 @@ select option{background:var(--card2)}
 .stat{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:16px}
 .sv{font-size:26px;font-weight:700;color:var(--white);line-height:1}
 .sl{font-size:12px;color:var(--text3);margin-top:5px}
+.stat.has-eye{position:relative}
+.bal-eye{position:absolute;top:10px;right:10px;width:30px;height:30px;display:grid;place-items:center;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--text3);cursor:pointer;padding:0}
+.bal-eye:hover{color:var(--white);border-color:var(--accent)}
+.bal-eye svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[dir=rtl] .bal-eye{right:auto;left:10px}
 .sn{font-size:11px;color:var(--text2);margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
 
 /* PROGRESS */
