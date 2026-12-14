@@ -248,19 +248,27 @@ function renderAttendance(){
   document.getElementById('sr-list').innerHTML=[...aud,...extra].map(st=>srRow(st,rec[st.id]||{},mx,!ids.has(st.id))).join('');
   attCount();
 }
-// homework link for the selected session's lesson (same link the Curriculum tab shows)
+// homework Google Sheet (form responses) for the selected session's lesson; same link the import "Load" uses (lessonData[n].hwSheet)
 function attHwLink(x,st0){const el=document.getElementById('sr-hwl'); if(!el)return;
   const n=+x.lessonNum, ld=n?(lessonData[n]||{}):{};
   if(!n){el.innerHTML='';return;}
-  if(!ld.hwLink){el.innerHTML=`<div class="xrow" style="margin-top:10px;font-size:12px;color:var(--text3)"><span class="xic">✎</span>No homework link for Lesson ${n} yet — add it in Curriculum → Lesson ${n} → Google Form homework link</div>`;return;}
   const nx=(typeof grpSess==='function'?grpSess(x.classId).map(sessStart):[]).find(d=>d&&+d>+st0);
-  el.innerHTML=`<div class="xbox" style="margin:10px 0 0"><div class="xrow" style="flex-wrap:wrap;row-gap:8px"><span class="xic">✎</span><div style="flex:1;min-width:180px"><div class="xt">Homework · Lesson ${n}</div>
-    <div class="xs">${nx?'Due before next session · '+esc(fmtDue(nx)):'Due before the next session'}</div></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a href="${esc(ld.hwLink)}" target="_blank" rel="noopener"><button class="btn bsm bg2">Open form</button></a>
-    <button class="btn bsm" onclick="attCopyHw()">Copy link</button></div></div></div>`;}
-function attCopyHw(){const x=sessions.find(y=>y.id===attSessId); const u=x&&(lessonData[x.lessonNum]||{}).hwLink; if(!u)return;
-  const ok=()=>toast2('Homework link copied');
-  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(u).then(ok,()=>prompt('Copy the homework link:',u));else prompt('Copy the homework link:',u);}
+  const due=nx?'Due before next session · '+esc(fmtDue(nx)):'Due before the next session';
+  const edit=!ld.hwSheet||el.dataset.edit===String(n);
+  el.innerHTML=`<div class="xbox" style="margin:10px 0 0"><div class="xrow" style="flex-wrap:wrap;row-gap:8px"><span class="xic">▦</span><div style="flex:1;min-width:180px"><div class="xt">Homework sheet · Lesson ${n}</div>
+    <div class="xs">${due}</div></div>
+    ${edit?'':`<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a href="${esc(ld.hwSheet)}" target="_blank" rel="noopener"><button class="btn bsm bg2">Open sheet</button></a>
+    <button class="btn bsm" onclick="attCopyHw()">Copy link</button><button class="btn bsm" onclick="attEditSheet(${n})">Change</button></div>`}</div>
+    ${edit?`<div style="display:flex;gap:6px;margin-top:8px"><input type="url" id="sr-sheet" value="${esc(ld.hwSheet||'')}" placeholder="Paste the Google Sheet link (form responses)" style="flex:1;min-width:0"><button class="btn bsm bw" onclick="attSaveSheet(${n})">Save</button></div>`:''}</div>`;}
+function attEditSheet(n){const el=document.getElementById('sr-hwl');el.dataset.edit=String(n);const x=sessions.find(y=>y.id===attSessId);if(x)attHwLink(x,_attStart(x));}
+function attSaveSheet(n){const u=document.getElementById('sr-sheet').value.trim();
+  if(u&&!/\/spreadsheets\/d\//.test(u)){toast2('Paste the Google Sheets link (it contains /spreadsheets/d/...)');return;}
+  if(!lessonData[n])lessonData[n]={...gl(n)}; lessonData[n].hwSheet=u; sv('lessonData',lessonData);
+  const il=document.getElementById('imp-link'); if(il)il.value=u;
+  document.getElementById('sr-hwl').dataset.edit=''; const x=sessions.find(y=>y.id===attSessId); if(x)attHwLink(x,_attStart(x)); toast2(u?'Sheet link saved':'Sheet link removed');}
+function attCopyHw(){const x=sessions.find(y=>y.id===attSessId); const u=x&&(lessonData[x.lessonNum]||{}).hwSheet; if(!u)return;
+  const ok=()=>toast2('Sheet link copied');
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(u).then(ok,()=>prompt('Copy the sheet link:',u));else prompt('Copy the sheet link:',u);}
 function srRow(st,r,mx,other){const a=r.a||(st.attendance&&st.attendance[(sessions.find(y=>y.id===attSessId)||{}).lessonNum]?'P':'');
   return `<div class="sr-row" data-sid="${esc(st.id)}"><div style="flex:1;min-width:0;font-weight:500">${esc(st.name.split(' ').slice(0,2).join(' '))} <span style="font-size:11px;color:var(--text3)">${esc(st.id)}</span>${other?' <span style="font-size:11px;color:var(--amber)">(other group)</span>':''}</div>
     <div class="seg seg3"><span data-v="P" class="${a==='P'?'on':''}" onclick="srSet(this,'P')">Present</span><span data-v="L" class="${a==='L'?'on':''}" onclick="srSet(this,'L')">Late</span><span data-v="A" class="${a==='A'?'on':''}" onclick="srSet(this,'A')">Absent</span></div>
@@ -298,7 +306,7 @@ async function impFromLink(btn){
   const url=document.getElementById('imp-link').value.trim(); const m=url.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
   if(!m){toast2('Paste the Google Sheets link (it contains /spreadsheets/d/...)');return;}
   const g=(url.match(/[#&?]gid=(\d+)/)||[])[1]||'0';
-  const x=sessions.find(y=>y.id===attSessId); if(x&&+x.lessonNum){if(!lessonData[x.lessonNum])lessonData[x.lessonNum]={...gl(x.lessonNum)};if(lessonData[x.lessonNum].hwSheet!==url){lessonData[x.lessonNum].hwSheet=url;sv('lessonData',lessonData);}}
+  const x=sessions.find(y=>y.id===attSessId); if(x&&+x.lessonNum){if(!lessonData[x.lessonNum])lessonData[x.lessonNum]={...gl(x.lessonNum)};if(lessonData[x.lessonNum].hwSheet!==url){lessonData[x.lessonNum].hwSheet=url;sv('lessonData',lessonData);attHwLink(x,_attStart(x));}}
   btn.disabled=true;const t0=btn.textContent;btn.textContent='Loading…';
   busyStart('Reading Google Sheet…');
   try{const r=await fetch(`https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv&gid=${g}&_=${Date.now()}`);
