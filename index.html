@@ -8,7 +8,7 @@
 <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico?v=4" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
-<link rel="stylesheet" href="/css/app.css?v=5">
+<link rel="stylesheet" href="/css/app.css?v=6">
 <!-- Supabase JS v2 -->
 <link rel="preconnect" href="https://esgebnchiaqwmdbpdrdj.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -279,7 +279,7 @@
 <div class="page t-only" id="page-students">
   <div class="ph">
     <div><div class="ph-t">Students</div><div class="ph-s">Triple name required · each student belongs to one group</div></div>
-    <div style="display:flex;gap:8px"><button class="btn" onclick="navTo('groups')">Groups</button><button class="btn bw" onclick="openAddStudent()">+ Add student</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="openBulkReports()">Parent reports</button><button class="btn" onclick="navTo('groups')">Groups</button><button class="btn bw" onclick="openAddStudent()">+ Add student</button></div>
   </div>
   <div class="pb3"><div class="sgrid" id="students-list"></div></div>
 </div>
@@ -757,10 +757,11 @@
 <div class="toast" id="toast-el"></div>
 
 <script src="/js/core.js?v=3"></script>
-<script src="/js/layout.js?v=4"></script>
-<script src="/js/teacher.js?v=4"></script>
-<script src="/js/settings.js?v=1"></script>
-<script src="/js/classes.js?v=2"></script>
+<script src="/js/layout.js?v=5"></script>
+<script src="/js/teacher.js?v=5"></script>
+<script src="/js/settings.js?v=2"></script>
+<script src="/js/classes.js?v=3"></script>
+<script src="/js/followup.js?v=1"></script>
 <script src="/js/student.js?v=2"></script>
 <script src="/js/course.js?v=1"></script>
 <script src="/js/i18n-student.js?v=1"></script>

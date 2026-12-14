@@ -76,13 +76,20 @@ function renderBrandCard(){
     ${rc.tiers.map((t,i)=>`<tr><td><input type="number" min="1" value="${t.from}" style="width:60px" onchange="setTier(${i},'from',this.value)"> – <input type="number" min="1" value="${t.to}" style="width:60px" onchange="setTier(${i},'to',this.value)"></td>
       <td><input type="number" min="0" value="${t.price}" onchange="setTier(${i},'price',this.value)"></td><td><button class="btn bxs bd" onclick="delTier(${i})">Del</button></td></tr>`).join('')}
     </tbody></table>
+    ${rcIssues().map(t=>`<div class="rc-warn">⚠ ${esc(t)}</div>`).join('')}
     <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap">
       <button class="btn bsm" onclick="addTier()">+ Add tier</button>
       <span style="font-size:12px;color:var(--text2)">Max students per group</span><input type="number" min="1" value="${rc.max||8}" style="width:70px" onchange="rateCard().max=+this.value;sv('settings',settings);toast2('Saved')">
     </div>`;
 }
 function setBrand(k,v){if(!settings.brand)settings.brand={...getBrand()};settings.brand[k]=v;if(k==='theme')_lsSet('theme',null);sv('settings',settings);applyBrand(settings.brand);renderBrandCard();toast2('Saved');}
-function setTier(i,f,v){rateCard().tiers[i][f]=+v;sv('settings',settings);toast2('Saved');}
+function setTier(i,f,v){const rc=rateCard();rc.tiers[i][f]=+v;sv('settings',settings);renderBrandCard();toast2('Saved');}
+// overlaps (two tiers include the same group size) and gaps (a size no tier covers)
+function rcIssues(){const rc=rateCard(),T=rc.tiers,out=[],mx=+rc.max||8;
+  for(let n=1;n<=mx;n++){const m=T.filter(t=>n>=t.from&&n<=t.to);
+    if(m.length>1)out.push(`A group of ${n} matches ${m.length} tiers (${m.map(t=>t.from+'–'+t.to).join(' and ')}). It is charged ${rateFor(n)} EGP. Change one tier so they don't overlap.`);}
+  for(let n=2;n<=mx;n++)if(!T.some(t=>n>=t.from&&n<=t.to))out.push(`No tier covers a group of ${n} students. It is charged ${rateFor(n)} EGP (closest tier).`);
+  return out;}
 function addTier(){rateCard().tiers.push({from:1,to:1,price:600});sv('settings',settings);renderBrandCard();}
 function delTier(i){rateCard().tiers.splice(i,1);sv('settings',settings);renderBrandCard();}
 

@@ -412,11 +412,7 @@ function whatsappReport(sid,btn){_busy(btn,async()=>{
   const note=document.getElementById('rp-note').value||'';
   const {data:tok,error}=await rpc('report_link',{p_token:TOKEN,p_sid:sid,p_note:note||null}); if(error||!tok){toast2('Could not create the report link');return;}
   const url=location.origin+location.pathname+'?report='+tok+'&lang='+RP.lang+'&days='+RP.days;
-  const A=R.attendance,H=R.hw,Q=R.quiz, first=s.name.split(' ')[0], pct=v=>v==null?'—':v+'%';
-  const att=A.total?Math.round(A.present/A.total*100)+'% ('+A.present+'/'+A.total+')':'—';
-  const msg=RP.lang==='ar'
-    ?`السلام عليكم، ولي أمر ${first}\nده تقرير متابعة ${first} في SAT Math (${rFull(R.period.from,'ar')} – ${rFull(R.period.to,'ar')}):\n\n• الحضور: ${att}\n• متوسط الواجبات: ${pct(H.avg)}\n• متوسط الكويزات: ${pct(Q.avg)}\n${note?'\nملاحظة: '+note+'\n':''}\nالتقرير الكامل (وتقدر تحمّله PDF):\n${url}\n\nم. ${getBrand().name||'محمد زايد'}`
-    :`Hello, parent of ${first}.\nHere is ${first}'s SAT Math progress report (${rFull(R.period.from,'en')} – ${rFull(R.period.to,'en')}):\n\n• Attendance: ${att}\n• Homework average: ${pct(H.avg)}\n• Quiz average: ${pct(Q.avg)}\n${note?'\nNote: '+note+'\n':''}\nFull report (you can download it as PDF):\n${url}\n\nEng. ${getBrand().name||'Mohamed Zayed'}`;
+  const msg=reportMsg(s,R,url,note,RP.lang);
   window.open('https://wa.me/'+waNumber(s.parentPhone)+'?text='+encodeURIComponent(msg),'_blank','noopener');
 });}
 // public report page (parent opens the private link — no login)

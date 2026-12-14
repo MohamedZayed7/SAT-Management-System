@@ -269,7 +269,7 @@ function renderStudents(){
         ${payStatusBadge(s.id)}
         <span class="bge bgray">${getAttCount(s.id)} sessions</span>
       </div>
-      <div style="margin-top:8px">${actBadge(s.id)}</div>
+      <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px">${actBadge(s.id)}${s.parentPhone||parentSeen(s.id)?parentBadge(s.id):''}</div>
     </div>`).join('');
 }
 
@@ -357,7 +357,7 @@ function openStuView(sid){
       <div><div style="font-size:11px;color:var(--text3)">Phone</div><div style="font-size:13px;margin-top:3px">${esc(s.phone)||'—'}</div>
         <div style="font-size:11px;color:var(--text3);margin-top:8px">Parent</div><div style="font-size:13px;margin-top:3px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${esc([s.parentName,s.parentPhone].filter(Boolean).join(' · '))||'—'}
           ${s.parentPhone?`<a href="tel:${esc(s.parentPhone)}" title="Call" style="color:var(--accent);text-decoration:none">📞</a><a href="https://wa.me/${waNumber(s.parentPhone)}" target="_blank" rel="noopener" title="WhatsApp" style="color:var(--accent);text-decoration:none">💬</a>`:''}</div></div>
-      <div><div style="font-size:11px;color:var(--text3)">Portal login</div><div style="margin-top:4px">${actBadge(s.id)}${loginInfo[s.id]&&loginInfo[s.id].last?`<div style="font-size:11px;color:var(--text3);margin-top:3px">${loginInfo[s.id].count} login${loginInfo[s.id].count!==1?'s':''} · last login ${ago(loginInfo[s.id].last)}</div>`:''}</div></div>
+      <div><div style="font-size:11px;color:var(--text3)">Portal login</div><div style="margin-top:4px">${actBadge(s.id)}${loginInfo[s.id]&&loginInfo[s.id].last?`<div style="font-size:11px;color:var(--text3);margin-top:3px">${loginInfo[s.id].count} login${loginInfo[s.id].count!==1?'s':''} · last login ${ago(loginInfo[s.id].last)}</div>`:''}<div style="margin-top:6px">${parentBadge(s.id)}</div></div></div>
     </div>
     <div class="fg2" style="margin-bottom:14px">
       <div><div style="font-size:11px;color:var(--text3)">Portal password</div><div style="font-size:12px;margin-top:3px;color:var(--text3)">Hidden for security · use Edit to set a new one</div></div>
