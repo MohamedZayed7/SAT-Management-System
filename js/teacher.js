@@ -594,11 +594,19 @@ function renderPaySummary(){
   if(!students.length){el.innerHTML='<div class="empty">No students</div>';return;}
   const totalFee=students.reduce((s,st)=>s+(+st.fee||0),0);
   const totalPaid=payments.reduce((s,p)=>s+(+p.amount||0),0);
+  const byM=paidByMonth(), curM=cairoMonth();
+  if(!(curM in byM)) byM[curM]=0;
+  const months=Object.keys(byM).sort().reverse(), maxM=Math.max(1,...months.map(k=>byM[k]));
+  const monthsHtml=`<div class="card cp" style="margin-bottom:18px"><div class="st" style="margin-bottom:10px">Earnings by month</div>
+    ${months.map(k=>`<div class="mrow${k===curM?' cur':''}"><span class="mrow-l">${monthName(k,true)}${k===curM?' <span class="bge bgr">Now</span>':''}</span>
+      <span class="mrow-b"><span style="width:${balHidden()?0:Math.round(byM[k]/maxM*100)}%"></span></span>
+      <span class="mrow-v">${money(byM[k])}</span></div>`).join('')}</div>`;
   el.innerHTML=`<div class="stats3" style="margin-bottom:18px">
     <div class="stat has-eye">${balEye()}<div class="sv" style="color:var(--green)">${money(totalPaid)}</div><div class="sl">Total collected (EGP)</div></div>
-    <div class="stat"><div class="sv" style="color:${totalFee-totalPaid>0?'var(--red)':'var(--green)'}">${money(totalFee-totalPaid)}</div><div class="sl">Remaining due (EGP)</div></div>
+    <div class="stat"><div class="sv" style="color:var(--green)">${money(byM[curM]||0)}</div><div class="sl">This month (EGP)</div><div class="sn" style="color:var(--text3)">${monthName(curM)} · resets on the 1st</div></div>
     <div class="stat"><div class="sv">${students.filter(s=>{const f=+(s.fee)||0;const p=payments.filter(x=>x.studentId===s.id).reduce((a,x)=>a+(+x.amount||0),0);return f>0&&p>=f}).length}</div><div class="sl">Fully paid</div></div>
   </div>
+  ${monthsHtml}
   <div class="card"><table class="tbl"><thead><tr><th>Student</th><th>Group</th><th>Fee</th><th>Paid</th><th>Balance</th><th>Status</th><th>SAT date</th><th></th></tr></thead><tbody>
   ${students.map(s=>{
     const fee=+(s.fee)||0;

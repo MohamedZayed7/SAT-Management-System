@@ -124,6 +124,14 @@ select option{background:var(--card2)}
 .bal-eye{position:absolute;top:10px;right:10px;width:30px;height:30px;display:grid;place-items:center;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--text3);cursor:pointer;padding:0}
 .bal-eye:hover{color:var(--white);border-color:var(--accent)}
 .bal-eye svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mrow{display:grid;grid-template-columns:110px 1fr auto;align-items:center;gap:12px;padding:7px 0;border-top:1px solid var(--border);font-size:13px}
+.mrow:first-of-type{border-top:0}
+.mrow-l{color:var(--text2,var(--text3))}
+.mrow.cur .mrow-l{color:var(--white);font-weight:600}
+.mrow-b{height:6px;border-radius:3px;background:var(--border);overflow:hidden}
+.mrow-b span{display:block;height:100%;background:var(--green);border-radius:3px}
+.mrow-v{font-weight:600;color:var(--green);min-width:70px;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.mrow{grid-template-columns:84px 1fr auto;gap:8px}}
 [dir=rtl] .bal-eye{right:auto;left:10px}
 .sn{font-size:11px;color:var(--text2);margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
 

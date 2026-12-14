@@ -69,6 +69,10 @@ function _lsGet(k,d){try{const v=localStorage.getItem(K+k);return v!==null?JSON.
 // Teacher's "hide balance" switch (kept on this device only): masks money totals, e.g. while screen-sharing
 function balHidden(){return _lsGet('hidebal',false)===true}
 function money(n){return balHidden()?'••••••':(+n||0).toLocaleString()}
+// Money by month (Cairo time). Payment dates are 'YYYY-MM-DD'; the month key is 'YYYY-MM'.
+function cairoMonth(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit'}).format(new Date()).slice(0,7)}catch(e){return new Date().toISOString().slice(0,7)}}
+function monthName(k,short){const[y,m]=k.split('-');return new Date(+y,+m-1,1).toLocaleString('en-US',{month:short?'short':'long',year:'numeric'})}
+function paidByMonth(){const o={};payments.forEach(p=>{const k=/^\d{4}-\d{2}/.test(p.date||'')?p.date.slice(0,7):'';if(!k)return;o[k]=(o[k]||0)+(+p.amount||0)});return o}
 function balEye(){return`<button class="bal-eye" type="button" onclick="event.stopPropagation();toggleBal()" title="${balHidden()?'Show amounts':'Hide amounts'}" aria-label="${balHidden()?'Show amounts':'Hide amounts'}">${balHidden()?'<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.2A9.8 9.8 0 0112 5c5 0 9 4.5 10 7-.4 1-1.3 2.4-2.6 3.7M6.6 6.6C4.4 8 2.8 10.2 2 12c1 2.5 5 7 10 7 1.8 0 3.5-.6 4.9-1.5"/></svg>':'<svg viewBox="0 0 24 24"><path d="M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'}</button>`}
 function toggleBal(){_lsSet('hidebal',!balHidden());if(typeof renderDashboard==='function'&&document.getElementById('dash-stats-row'))renderDashboard();const ps=document.getElementById('pay-summary-tab');if(ps&&ps.innerHTML&&typeof renderPaySummary==='function')renderPaySummary();}
 try{Object.keys(localStorage).filter(x=>x.startsWith(K)&&![K+'token',K+'theme',K+'brand',K+'lang',K+'mode',K+'ptoks',K+'pcur',K+'hidebal'].includes(x)).forEach(x=>localStorage.removeItem(x));}catch(e){} // wipe old caches (they held passwords)
