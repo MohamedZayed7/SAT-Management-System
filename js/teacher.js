@@ -591,23 +591,27 @@ function renderPayHistory(){
 
 function renderPaySummary(){
   const el=document.getElementById('pay-summary-tab');
-  if(!students.length){el.innerHTML='<div class="empty">No students</div>';return;}
-  const totalFee=students.reduce((s,st)=>s+(+st.fee||0),0);
-  const totalPaid=payments.reduce((s,p)=>s+(+p.amount||0),0);
-  const byM=paidByMonth(), curM=cairoMonth();
-  if(!(curM in byM)) byM[curM]=0;
-  const months=Object.keys(byM).sort().reverse(), maxM=Math.max(1,...months.map(k=>byM[k]));
-  const monthsHtml=`<div class="card cp" style="margin-bottom:18px"><div class="st" style="margin-bottom:10px">Earnings by month</div>
-    ${months.map(k=>`<div class="mrow${k===curM?' cur':''}"><span class="mrow-l">${monthName(k,true)}${k===curM?' <span class="bge bgr">Now</span>':''}</span>
-      <span class="mrow-b"><span style="width:${balHidden()?0:Math.round(byM[k]/maxM*100)}%"></span></span>
-      <span class="mrow-v">${money(byM[k])}</span></div>`).join('')}</div>`;
-  el.innerHTML=`<div class="stats3" style="margin-bottom:18px">
-    <div class="stat has-eye">${balEye()}<div class="sv" style="color:var(--green)">${money(totalPaid)}</div><div class="sl">Total collected (EGP)</div></div>
-    <div class="stat"><div class="sv" style="color:var(--green)">${money(byM[curM]||0)}</div><div class="sl">This month (EGP)</div><div class="sn" style="color:var(--text3)">${monthName(curM)} · resets on the 1st</div></div>
-    <div class="stat"><div class="sv">${students.filter(s=>{const f=+(s.fee)||0;const p=payments.filter(x=>x.studentId===s.id).reduce((a,x)=>a+(+x.amount||0),0);return f>0&&p>=f}).length}</div><div class="sl">Fully paid</div></div>
+  const byM=paidByMonth(), curM=cairoMonth(), hid=balHidden();
+  const keys=new Set([...Object.keys(byM),...Object.keys(income||{}).filter(k=>otherIncome(k)),curM]);
+  const months=[...keys].filter(k=>/^\d{4}-\d{2}$/.test(k)).sort().reverse();
+  const maxM=Math.max(1,...months.map(k=>earnedMonth(k)));
+  const tut=payments.reduce((s,p)=>s+(+p.amount||0),0), oth=otherTotal();
+  const monthsHtml=`<div class="card cp" style="margin-bottom:18px"><div class="st" style="margin-bottom:4px">Earnings by month</div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:8px"><span class="mkey" style="background:var(--green)"></span>Tutoring (from payments) <span class="mkey" style="background:var(--gold);margin-left:10px"></span>Assistant work</div>
+    ${months.map(k=>{const t=byM[k]||0,o=otherIncome(k);
+      return`<div class="mrow${k===curM?' cur':''}" data-m="${k}">
+      <div class="mrow-top"><span class="mrow-l">${monthName(k,true)}${k===curM?' <span class="bge bgr">Now</span>':''}</span><span class="mrow-v" data-tot>${money(t+o)}</span></div>
+      <div class="mrow-b"><span style="width:${hid?0:t/maxM*100}%"></span><span class="o" data-ob style="width:${hid?0:o/maxM*100}%"></span></div>
+      <div class="mrow-p">Tutoring <b>${money(t)}</b>${hid?` · Assistant <b>${money(o)}</b>`:`
+        <label class="mrow-a">Assistant <input type="range" min="0" max="10000" step="250" value="${Math.min(o,10000)}" oninput="setIncome('${k}',this.value,0)" onchange="setIncome('${k}',this.value,1)" aria-label="Assistant income ${monthName(k)}">
+        <input type="number" min="0" step="50" value="${o}" onchange="setIncome('${k}',this.value,1)" aria-label="Assistant income amount"></label>`}</div>
+    </div>`;}).join('')}</div>`;
+  el.innerHTML=`<div class="stats3" style="grid-template-columns:repeat(2,1fr);margin-bottom:18px">
+    <div class="stat has-eye">${balEye()}<div class="sv" style="color:var(--green)">${money(tut+oth)}</div><div class="sl">Total collected (EGP)</div><div class="sn" style="color:var(--text3)">Tutoring ${money(tut)} · Assistant ${money(oth)}</div></div>
+    <div class="stat"><div class="sv" style="color:var(--green)">${money(earnedMonth(curM))}</div><div class="sl">This month (EGP)</div><div class="sn" style="color:var(--text3)">${monthName(curM)} · resets on the 1st</div></div>
   </div>
   ${monthsHtml}
-  <div class="card"><table class="tbl"><thead><tr><th>Student</th><th>Group</th><th>Fee</th><th>Paid</th><th>Balance</th><th>Status</th><th>SAT date</th><th></th></tr></thead><tbody>
+  ${students.length?`  <div class="card"><table class="tbl"><thead><tr><th>Student</th><th>Group</th><th>Fee</th><th>Paid</th><th>Balance</th><th>Status</th><th>SAT date</th><th></th></tr></thead><tbody>
   ${students.map(s=>{
     const fee=+(s.fee)||0;
     const paid=payments.filter(p=>p.studentId===s.id).reduce((a,p)=>a+(+p.amount||0),0);
@@ -623,7 +627,17 @@ function renderPaySummary(){
       <td style="color:var(--gold)">${satLabel(s)||'—'}</td>
       <td><button class="btn bxs" onclick="openPayModal('${s.id}')">+ Pay</button></td>
     </tr>`;}).join('')}
-  </tbody></table></div>`;
+  </tbody></table></div>`:''}`;
+}
+// Assistant-work income for one month (teacher only). live=0 while dragging, 1 when released/typed.
+function setIncome(k,v,final){
+  v=Math.max(0,Math.round(+v||0));
+  if(!income||typeof income!=='object')income={};
+  if(v)income[k]=v; else delete income[k];
+  const row=document.querySelector(`#pay-summary-tab .mrow[data-m="${k}"]`);
+  if(row){const n=row.querySelector('input[type=number]');if(n&&!final)n.value=v;
+    const t=row.querySelector('[data-tot]');if(t)t.textContent=money((paidByMonth()[k]||0)+v);}
+  if(final){sv('income',income);renderPaySummary();if(document.getElementById('dash-stats-row'))renderDashboard();}
 }
 
 function openPayModal(sid){
