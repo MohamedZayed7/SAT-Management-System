@@ -12,6 +12,7 @@ const STU_AR={
  'Dark mode':'الوضع الداكن','Light mode':'الوضع الفاتح','Sign out':'خروج','Student':'طالب','Instructor':'المدرس',
  'Home':'الرئيسية','Lessons':'الدروس','Score':'الدرجة','Pay':'الدفع','More':'المزيد',
  // dashboard
+ '✉️ Messages':'✉️ رسائل','📢 SAT News':'📢 أخبار السات','📌 Pinned':'📌 مثبتة','Important':'مهم','Deadline':'موعد','Read more':'اقرأ المزيد','Today':'اليوم','Yesterday':'أمس','From your teacher':'رسائل المدرس',
  'Your personal dashboard':'لوحتك الشخصية','Student ID':'كود الطالب','ID':'الكود','Sessions attended':'الحصص التي حضرتها',
  'Lessons covered':'الدروس التي تم شرحها','SAT Countdown':'العد التنازلي للـ SAT','Days':'يوم','Hours':'ساعة','Mins':'دقيقة','Secs':'ثانية',
  'Latest Bluebook score':'آخر درجة Bluebook','Estimate your SAT Math score':'توقع درجتك في رياضيات SAT','Open':'فتح',
@@ -77,6 +78,8 @@ const STU_AR={
 };
 // Text that has a number or name inside it
 const STU_AR_RX=[
+ [/^From Mr\. (.+)$/,()=>'رسائل المدرس'],
+ [/^Until (.+)$/,m=>'حتى '+m[1]],
  [/^Welcome, (.+)$/,m=>'أهلاً، '+m[1]],
  [/^ID: (.+)$/,m=>'الكود: '+m[1]],
  [/^(.*?)(\d+) \/ (\d+) lessons$/,m=>m[1]+m[2]+' / '+m[3]+' درس'],

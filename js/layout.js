@@ -147,7 +147,7 @@ function renderDashboard(){
       ${pend.slice(0,3).map(x=>`<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--border)"><div style="flex:1;min-width:0;font-size:13px"><b>${esc(clsName(x.classId)||'Session')}</b> · ${esc(x.title||'')}<div style="font-size:11px;color:var(--text3)">${esc(fmtDue(_attStart(x)))} · ${attMissing(x)} not marked</div></div>
         <button class="btn bsm bw" onclick="openSessRecords(event,'${esc(x.id)}')">Take attendance</button></div>`).join('')}
       ${pend.length>3?`<div style="font-size:11px;color:var(--text3);margin-top:4px">+${pend.length-3} more on the Attendance page</div>`:''}</div>`:'';
-    document.getElementById('dash-left').innerHTML=attHtml+actHtml+grpHtml+`<div class="st" style="margin-bottom:10px">Recent lessons${clsName(myClassId())?' — '+esc(clsName(myClassId())):''}</div>`+
+    document.getElementById('dash-left').innerHTML=nwAdminHtml()+attHtml+actHtml+grpHtml+`<div class="st" style="margin-bottom:10px">Recent lessons${clsName(myClassId())?' — '+esc(clsName(myClassId())):''}</div>`+
       (recDone.length?recDone.map(l=>`<div class="card cp" style="margin-bottom:8px;display:flex;align-items:center;gap:9px">
         <span class="bge ${DI[l.d]?.c||'bgray'}">L${l.n}</span>
         <span style="font-size:13px;font-weight:500">${esc(l.title)}</span>
@@ -225,7 +225,7 @@ function renderDashboard(){
     const hwHtml=HWd.rows.length?`<div class="card cp" style="margin-bottom:14px;display:flex;align-items:center;gap:12px;cursor:pointer" onclick="navTo('my-scores')">
       <div style="flex:1"><div style="font-size:12px;color:var(--text3)">Homework average</div><div style="font-size:13px;margin-top:2px">${HWd.rows.length} homework${HWd.rows.length!==1?'s':''} marked</div></div>
       <div class="sv" style="color:var(--accent)">${HWd.avg}%</div></div>`:'';
-    document.getElementById('dash-left').innerHTML=cdHtml+bbHtml+hwHtml+
+    document.getElementById('dash-left').innerHTML=nwBoxHtml(announcements,false,'nw-stu')+cdHtml+bbHtml+hwHtml+
       `<div class="st" style="margin-bottom:10px">Upcoming sessions</div>`+
       (upSess.length?upSess.map((s,si)=>{
         const paid=canAccessSess(CU.id,s);
