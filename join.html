@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0a08">
+<title>سجّل في مجموعة SAT مايو | Eng. Mohamed Zayed</title>
+<meta name="description" content="Digital SAT Math لامتحان 1 مايو 2027. أونلاين فقط، كل سبت وأربعاء، 8 طلاب بحد أقصى في المجموعة.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://engmzsatcourse.vercel.app/join">
+<meta property="og:title" content="جاهزين لـ SAT مايو؟ سجّل في المجموعة">
+<meta property="og:description" content="Digital SAT Math أونلاين مع Eng. Mohamed Zayed. كل سبت وأربعاء، 8 طلاب بحد أقصى.">
+<meta property="og:image" content="https://engmzsatcourse.vercel.app/join-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=4" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Playfair+Display:wght@400;600&display=swap">
+<script>/* before first paint: same light/dark and language choice as the rest of the site */
+(function(){try{var g=function(k){return JSON.parse(localStorage.getItem('mz4_'+k)||'null')},q=new URLSearchParams(location.search).get('lang');
+if(g('theme')==='light')document.documentElement.dataset.theme='light';
+if((q||g('lang')||'ar')==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr';}}catch(e){}})();
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#c9a84c;--goldt:#c9a84c;--on-gold:#14110a;--bg:#0b0a08;--panel:#141310;--line:#2b2820;--line2:#4a4537;--text:#efe7d6;--text2:#b5ad9b;--err:#ff8f80;--grid:rgba(201,168,76,.13);--ease:cubic-bezier(.2,.8,.2,1)}
+html[data-theme=light]{--goldt:#7d6420;--bg:#f6f5f2;--panel:#fff;--line:#e3dfd5;--line2:#a39c8b;--text:#1b1a17;--text2:#5d5a53;--err:#b3261e;--grid:rgba(125,100,32,.13);color-scheme:light}
+html{color-scheme:dark;-webkit-text-size-adjust:100%}
+body{font-family:Cairo,'Segoe UI',Tahoma,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;min-height:100dvh;-webkit-tap-highlight-color:transparent}
+a{color:inherit}button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--goldt);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px calc(36px + env(safe-area-inset-bottom))}
+
+.top{display:flex;align-items:center;gap:12px;padding:16px 0}
+.top svg.mk{height:26px;width:auto;display:block;flex:none}.mk .m{fill:var(--text)}.mk .z{fill:var(--gold)}
+.who{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:15px;line-height:1.25;margin-inline-end:auto;white-space:nowrap}
+.who small{display:block;font-weight:400;font-size:12.5px;color:var(--goldt)}
+.tb{background:none;border:0;min-width:44px;height:44px;cursor:pointer;color:var(--text2);font-size:14px;font-weight:600;display:grid;place-items:center;border-radius:8px}
+.tb:hover{color:var(--text)}.tb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+h1{text-wrap:balance;font-size:clamp(36px,10.4vw,64px);line-height:1.25;font-weight:700;margin-top:6px}
+[lang=en] h1{font-family:'Playfair Display',Georgia,serif;font-weight:400;line-height:1.1;letter-spacing:-.01em}
+.lead{font-size:16.5px;color:var(--text2);margin-top:8px;max-width:34em}
+.graph{position:relative;margin:10px -20px 0;height:168px;overflow:hidden;direction:ltr}
+.graph svg{position:absolute;inset:0;width:100%;height:100%}
+.graph .g{stroke:var(--grid);stroke-width:1;vector-effect:non-scaling-stroke}
+.graph .ax{stroke:var(--gold);opacity:.6;stroke-width:1;vector-effect:non-scaling-stroke}
+.graph .cv{fill:none;stroke:var(--gold);stroke-width:4;stroke-linecap:round;vector-effect:non-scaling-stroke;clip-path:inset(-10% 0 -10% 0);animation:draw 1.3s var(--ease)}
+.graph .dr{stroke:var(--gold);stroke-width:1.5;stroke-dasharray:4 6;vector-effect:non-scaling-stroke}
+.dot{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--text);left:84%;top:16.7%;transform:translate(-50%,-50%)}
+.gl{position:absolute;font-size:13.5px;line-height:1.35;color:var(--text2);white-space:nowrap;text-align:left;unicode-bidi:plaintext}
+.gl b{display:block;unicode-bidi:plaintext;font-size:19px;color:var(--text);font-weight:700}
+.gl.now{left:20px;top:30px}.gl.end{right:calc(16% + 18px);top:4px;text-align:right;color:var(--goldt)}
+@keyframes draw{from{clip-path:inset(-10% 100% -10% 0)}}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 18px 20px;scroll-margin-top:12px}
+h2{font-size:22px;line-height:1.35;font-weight:700}
+.sub{color:var(--text2);font-size:15px;margin-top:2px}
+.f{margin-top:16px;border:0;min-width:0}
+.f>label,.f>legend{display:block;font-size:15px;font-weight:600;margin-bottom:7px;padding:0}
+.opt{font-weight:400;color:var(--text2);font-size:13.5px}
+.in{width:100%;height:50px;background:var(--bg);border:1px solid var(--line2);border-radius:9px;padding:0 14px;font-size:16.5px;transition:border-color .15s}
+.in::placeholder{color:var(--text2);opacity:.85}.in:focus{outline:0;border-color:var(--goldt);box-shadow:0 0 0 1px var(--goldt)}
+.in[aria-invalid=true]{border-color:var(--err)}
+#phone{direction:ltr}[dir=rtl] #phone{text-align:right}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.seg label{position:relative;cursor:pointer}.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.seg span{display:grid;place-items:center;height:48px;border:1px solid var(--line2);border-radius:9px;font-size:15.5px;font-weight:600;transition:background .15s,color .15s,border-color .15s}
+.seg label:hover span{border-color:var(--goldt)}
+.seg input:checked+span{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+.seg input:focus-visible+span{outline:2px solid var(--goldt);outline-offset:3px}
+.er{color:var(--err);font-size:14px;margin-top:6px}.er:empty{display:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;border-radius:9px;border:1px solid transparent;font-size:17px;font-weight:700;cursor:pointer;text-decoration:none;transition:transform .15s var(--ease),filter .15s,border-color .15s}
+.btn:active{transform:scale(.985)}
+.go{background:var(--gold);color:var(--on-gold);margin-top:22px}.go:hover{filter:brightness(1.07)}.go[disabled]{opacity:.65;cursor:progress}
+.wa{border-color:var(--line2);font-weight:600;font-size:16px}.wa:hover{border-color:var(--goldt)}.wa svg{width:20px;height:20px;fill:#25d366;flex:none}
+html[data-theme=light] .wa svg{fill:#128c4a}
+.priv{font-size:13.5px;color:var(--text2);margin-top:12px;text-align:center}
+.or{display:flex;align-items:center;gap:12px;color:var(--text2);font-size:14px;margin:16px 0 14px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+.ok svg.tick{width:46px;height:46px;fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;margin-bottom:8px}
+.ok p{color:var(--text2);margin:8px 0 18px;font-size:16px}.ok bdi{color:var(--text);font-weight:600}
+.lk{background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px;color:var(--text2);min-height:44px;font-size:15px;display:block;margin:8px auto 0}.lk:hover{color:var(--text)}
+
+.facts{margin-top:30px}
+.facts div{display:flex;gap:16px;padding:13px 0;border-top:1px solid var(--line)}
+.facts dt{flex:0 0 92px;color:var(--goldt);font-size:15px}.facts dd{font-weight:600;font-size:16px}
+.foot{border-top:1px solid var(--line);padding-top:16px;font-size:15px;color:var(--text2)}.foot a{color:var(--text);text-underline-offset:4px;display:inline-block;padding:8px 0}
+
+@media(min-width:900px){
+  .wrap{padding:0 40px 48px}.top{padding:24px 0}
+  .main{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);column-gap:64px;grid-template-rows:auto auto 1fr}
+  .hero{grid-column:1;grid-row:1}.facts{grid-column:1;grid-row:2;margin-top:24px}.foot{grid-column:1;grid-row:3;align-self:start}
+  .panel{grid-column:2;grid-row:1/4;align-self:start;padding:28px 28px 24px}
+  .graph{margin:16px 0 0;height:230px}.gl.now{left:0;top:52px}.gl b{font-size:22px}
+  .lead{font-size:18px}.facts div{padding:11px 0}
+}
+@media(max-width:359px){.who{font-size:13.5px}.who small{font-size:12px}.top{gap:8px}}
+@media(max-width:899px){.panel{margin-top:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <svg class="mk" viewBox="3.2 9 25.6 14" aria-hidden="true"><path class="m" d="M3.2 9H3.9L8.99 14.71L16.22 9.18H16.4V21.75L13.16 21.9V21.65L13.96 21.57Q14.83 21.5 15.32 21.18Q15.81 20.87 16.01 20.25Q16.22 19.62 16.22 18.57V12.46L10.61 16.69H10.43L5.25 10.85V20.02Q5.25 20.97 5.41 21.53Q5.57 22.1 5.95 22.37Q6.34 22.65 7.01 22.7L7.56 22.75V23L3.2 22.8Z"/><path class="z" d="M18.8 23V22.8L25.75 9.2H22.17Q21.18 9.2 20.57 9.46Q19.97 9.73 19.69 10.32Q19.41 10.92 19.36 11.94L19.32 12.8H19.12L19.25 9H28.44V9.2L21.48 22.8H25.75Q26.71 22.8 27.3 22.54Q27.9 22.27 28.2 21.67Q28.49 21.06 28.57 20.06L28.62 19.2H28.8L28.67 23Z"/></svg>
+    <div class="who"><bdi>Eng. Mohamed Zayed</bdi><small>Digital SAT Math</small></div>
+    <button class="tb" id="lang" type="button"></button>
+    <button class="tb" id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+  </header>
+
+  <main class="main">
+    <section class="hero">
+      <h1 data-t="h1">جاهزين لـ SAT مايو؟</h1>
+      <p class="lead" data-t="lead">كورس Digital SAT Math أونلاين مع مستر محمد زايد، في مجموعة صغيرة: 8&nbsp;طلاب بحد أقصى.</p>
+      <div class="graph" aria-hidden="true">
+        <svg viewBox="0 0 100 60" preserveAspectRatio="none"><path class="g" d="M0 10H100M0 22H100M0 34H100M0 46H100M12 0V60M24 0V60M36 0V60M48 0V60M60 0V60M72 0V60M96 0V60"/><path class="ax" d="M0 56H100"/><path class="dr" d="M84 12V56"/><path class="cv" d="M0 56Q48 54 84 10"/></svg>
+        <i class="dot"></i>
+        <div class="gl now" id="left"></div>
+        <div class="gl end" data-t="end">يوم الامتحان<b>1 مايو 2027</b></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel" aria-live="polite">
+      <form id="form" novalidate>
+        <h2 data-t="ft">سجّل في مجموعة مايو</h2>
+        <p class="sub" data-t="fs">اكتب بياناتك وهنكلمك على واتساب.</p>
+        <fieldset class="f"><legend data-t="who">مين بيسجّل؟</legend>
+          <div class="seg"><label><input type="radio" name="who" value="parent" checked><span data-t="parent">ولي أمر</span></label><label><input type="radio" name="who" value="student"><span data-t="student">الطالب نفسه</span></label></div></fieldset>
+        <div class="f"><label for="name" data-t="name">اسم الطالب</label><input class="in" id="name" name="name" autocomplete="off" maxlength="80" aria-describedby="e-name"><div class="er" id="e-name"></div></div>
+        <div class="f"><label for="phone" data-t="phone">رقم الواتساب</label><input class="in" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="01X XXXX XXXX" aria-describedby="e-phone"><div class="er" id="e-phone"></div></div>
+        <fieldset class="f"><legend data-t="grade">الصف</legend>
+          <div class="seg"><label><input type="radio" name="grade" value="10"><span>G10</span></label><label><input type="radio" name="grade" value="11"><span>G11</span></label><label><input type="radio" name="grade" value="12"><span>G12</span></label></div><div class="er" id="e-grade"></div></fieldset>
+        <fieldset class="f"><legend><span data-t="before">الطالب امتحن SAT قبل كده؟</span> <span class="opt" data-t="opt">(اختياري)</span></legend>
+          <div class="seg"><label><input type="radio" name="before" value="no"><span data-t="no">لأ، أول مرة</span></label><label><input type="radio" name="before" value="yes"><span data-t="yes">أيوه</span></label></div></fieldset>
+        <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <button class="btn go" id="go" type="submit" data-t="go">ابعت التسجيل</button>
+        <div class="er" id="e-form" role="alert" style="text-align:center"></div>
+        <p class="priv" data-t="priv">هنستخدم الرقم عشان نكلمك عن المجموعة بس.</p>
+      </form>
+      <div class="ok" id="ok" tabindex="-1" hidden>
+        <svg class="tick" viewBox="0 0 46 46" aria-hidden="true"><path d="M8 25l10 10L38 11"/></svg>
+        <h2 data-t="okT">التسجيل وصل</h2><p id="ok-p"></p>
+      </div>
+      <div id="closed" hidden><h2 data-t="clT">التسجيل للمجموعة دي خلص</h2><p class="sub" data-t="clP">ابعت لنا على واتساب ونقولك على المجموعة الجاية.</p></div>
+      <div id="wa-box" hidden><div class="or" id="or" data-t="or">أو</div>
+        <a class="btn wa" id="wa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.9 5-1.3A10 10 0 1 0 12 2zm0 1.8a8.2 8.2 0 1 1-4.2 15.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 0 1 12 3.8zM8.5 7.2c-.2 0-.5.1-.7.3-.3.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.7 2.7 4.2 3.7 2.1.8 2.5.7 3 .6.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3-1.6-.8c-.2-.1-.4-.1-.6.1l-.7.9c-.1.2-.3.2-.5.1-.7-.3-1.3-.6-2-1.3-.6-.5-1-1.2-1.1-1.4-.1-.2 0-.4.1-.5l.4-.5.2-.4v-.4l-.8-1.8c-.2-.5-.4-.5-.6-.5z"/></svg><span id="wa-t"></span></a></div>
+      <button class="lk" id="again" type="button" data-t="again" hidden>تسجيل طالب تاني</button>
+    </section>
+
+    <dl class="facts">
+      <div><dt data-t="d1">المواعيد</dt><dd data-t="v1">كل سبت وأربعاء</dd></div>
+      <div><dt data-t="d2">الحصص</dt><dd data-t="v2">أونلاين فقط</dd></div>
+      <div><dt data-t="d3">المجموعة</dt><dd data-t="v3">8 طلاب بحد أقصى، عشان كل طالب ياخد متابعة حقيقية</dd></div>
+      <div><dt data-t="d4">المتابعة</dt><dd data-t="v4">واجبات منزلية وتقرير شهري للأهل</dd></div>
+    </dl>
+    <p class="foot"><span data-t="have">الطالب معانا بالفعل؟</span> <a href="/" data-t="login">ادخل على حسابك</a></p>
+  </main>
+</div>
+
+<script>
+// ── The group this page is for. For the next group, change these lines and the texts below. ──
+const SAT_DATE='2027-05-01';
+const API='https://esgebnchiaqwmdbpdrdj.supabase.co/rest/v1/rpc/', KEY='sb_publishable_IYqm3-PGDIi4t64vGBEzWQ_b-GUXZtT'; // public key, same as the main site
+const EN={title:'Join the May SAT group | Eng. Mohamed Zayed',h1:'Ready for the May SAT?',lead:'Online Digital SAT Math with Mr. Mohamed Zayed, in a small group of 8 students at most.',end:'Test day<b>May 1, 2027</b>',
+ ft:'Sign up for the May group',fs:'Leave your details and we’ll message you on WhatsApp.',who:'Who is signing up?',parent:'A parent',student:'The student',name:'Student’s name',phone:'WhatsApp number',grade:'Grade',
+ before:'Has the student taken the SAT before?',opt:'(optional)',no:'No, first time',yes:'Yes',go:'Send sign-up',priv:'We only use this number to contact you about the group.',or:'or',
+ okT:'We got your sign-up',clT:'Sign-up for this group has closed',clP:'Message us on WhatsApp and we’ll tell you about the next one.',again:'Sign up another student',
+ d1:'Schedule',v1:'Every Saturday and Wednesday',d2:'Sessions',v2:'Online only',d3:'Group',v3:'8 students at most, so everyone gets real feedback',d4:'Follow-up',v4:'Homework tracking and a monthly parent report',
+ have:'Already our student?',login:'Sign in to your account'};
+const AR={title:document.title};document.querySelectorAll('[data-t]').forEach(e=>AR[e.dataset.t]=e.innerHTML);
+const MSG={ar:{left:n=>`باقي على الامتحان<b>${n} ${n>=3&&n<=10?'أيام':'يوم'}</b>`,eName:'اكتب اسم الطالب، الاسم الأول واسم الأب على الأقل.',ePhone:'الرقم مش صحيح. اكتبه زي 01012345678، أو بكود الدولة لو بره مصر.',eGrade:'اختار الصف.',
+  net:'التسجيل ماوصلش. تأكد من الإنترنت وجرّب تاني.',busy:'التسجيل مش شغال دلوقتي. جرّب بعد شوية أو كلمنا على واتساب.',sending:'جاري الإرسال…',
+  ok:(n,p)=>`هنكلمك على واتساب على <bdi dir="ltr">${p}</bdi> بتفاصيل المجموعة. مكان <bdi>${n}</bdi> بيتأكد لما نكلمك.`,wa:'كلمنا على واتساب',waOk:'ابعت لنا رسالة دلوقتي',
+  pre:'السلام عليكم، عايز أعرف تفاصيل مجموعة SAT مايو.',preOk:(n,g)=>`السلام عليكم، سجّلت ${n} (G${g}) في مجموعة SAT مايو من الموقع.`,theme:'الوضع الفاتح أو الداكن'},
+ en:{left:n=>`Until the test<b>${n} day${n===1?'':'s'}</b>`,eName:'Enter the student’s name, first and family name at least.',ePhone:'That number doesn’t look right. Write it like 01012345678, or with the country code if outside Egypt.',eGrade:'Choose a grade.',
+  net:'Your sign-up wasn’t sent. Check your internet and try again.',busy:'Sign-up isn’t working right now. Try again later or message us on WhatsApp.',sending:'Sending…',
+  ok:(n,p)=>`We’ll message <bdi dir="ltr">${p}</bdi> on WhatsApp with the group details. <bdi>${n}</bdi>’s place is confirmed once we’ve spoken.`,wa:'Message us on WhatsApp',waOk:'Send us a message now',
+  pre:'Hello, I’d like the details of the May SAT group.',preOk:(n,g)=>`Hello, I signed up ${n} (G${g}) for the May SAT group on the website.`,theme:'Light or dark mode'}};
+const $=id=>document.getElementById(id), root=document.documentElement, form=$('form');
+const L=()=>root.lang==='en'?'en':'ar', M=()=>MSG[L()];
+const store=(k,v)=>{try{localStorage.setItem('mz4_'+k,JSON.stringify(v))}catch(e){}};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let wa='', done=null, errs={};
+const days=Math.round((Date.parse(SAT_DATE)-Date.parse(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())))/864e5);
+const closed=days<=0;
+
+function latin(s){return s.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776);}
+// Egyptian mobiles in any spelling → 201XXXXXXXXX; other countries need + or 00. Returns '' if it can't be a phone number.
+function cleanPhone(s){s=latin(s).trim();const intl=/^(\+|00)/.test(s);let d=s.replace(/\D/g,'').replace(/^00/,'');
+  if(!intl){if(/^01[0125]\d{8}$/.test(d))d='20'+d.slice(1);else if(/^1[0125]\d{8}$/.test(d))d='20'+d;else if(!/^201[0125]\d{8}$/.test(d))return '';}
+  if(d.startsWith('20')&&!/^201[0125]\d{8}$/.test(d))return '';
+  return /^[1-9]\d{8,14}$/.test(d)?d:'';}
+
+function paint(){
+  const l=L(),T=l==='en'?EN:AR;
+  document.querySelectorAll('[data-t]').forEach(e=>{e.innerHTML=T[e.dataset.t];}); document.title=T.title;
+  $('lang').textContent=l==='en'?'عربي':'English'; $('lang').lang=l==='en'?'ar':'en'; $('theme').setAttribute('aria-label',M().theme); $('theme').title=M().theme;
+  $('left').innerHTML=closed?'':M().left(days);
+  ['name','phone','grade','form'].forEach(showErr);
+  form.hidden=closed||!!done; $('ok').hidden=!done; $('closed').hidden=!closed; $('again').hidden=!done;
+  if(done)$('ok-p').innerHTML=M().ok(esc(done.name),'+'+done.phone);
+  $('wa-box').hidden=!wa; $('or').hidden=closed||!!done;
+  if(wa){$('wa').href='https://wa.me/'+wa+'?text='+encodeURIComponent(done?M().preOk(done.name,done.grade):M().pre);$('wa-t').textContent=done?M().waOk:M().wa;}
+}
+function showErr(k){$('e-'+k).textContent=errs[k]?M()[errs[k]]:'';const i=$(k);if(i&&i.classList.contains('in'))i.setAttribute('aria-invalid',!!errs[k]);}
+function setErr(k,m){errs[k]=m;showErr(k);}
+
+$('lang').onclick=()=>{const l=L()==='en'?'ar':'en';root.lang=l;root.dir=l==='ar'?'rtl':'ltr';store('lang',l);paint();};
+$('theme').onclick=()=>{const t=root.dataset.theme==='light'?'dark':'light';root.dataset.theme=t;store('theme',t);document.querySelector('meta[name=theme-color]').content=t==='light'?'#f6f5f2':'#0b0a08';};
+form.addEventListener('input',e=>{const k=e.target.name;if(errs[k])setErr(k,'');});
+$('again').onclick=()=>{done=null;$('name').value='';form.querySelectorAll('[name=grade],[name=before]').forEach(r=>r.checked=false);paint();$('name').focus();};
+
+let sending=false;
+form.addEventListener('submit',async e=>{
+  e.preventDefault(); if(sending)return;
+  const f=new FormData(form), name=f.get('name').trim().replace(/\s+/g,' '), phone=cleanPhone(f.get('phone')), grade=f.get('grade')||'';
+  setErr('form','');setErr('name',name.split(' ').length<2||name.length<5?'eName':'');setErr('phone',phone?'':'ePhone');setErr('grade',grade?'':'eGrade');
+  if(errs.name||errs.phone||errs.grade){(errs.name?$('name'):errs.phone?$('phone'):form.querySelector('[name=grade]')).focus();return;}
+  sending=true;const b=$('go');b.disabled=true;b.textContent=M().sending;
+  let r=null,bad='';
+  try{
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+    const res=await fetch(API+'signup_submit',{method:'POST',signal:c.signal,headers:{apikey:KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({p:{name,phone,grade,who:f.get('who'),before:f.get('before')||'',lang:L(),sat:SAT_DATE,website:f.get('website')}})});
+    clearTimeout(t); r=res.ok?await res.json():null; if(!r||!r.ok)bad=r&&r.error==='phone'?'phone':r&&r.error==='name'?'name':'busy';
+  }catch(_){bad='net';}
+  sending=false;b.disabled=false;
+  if(!bad)done={name,phone,grade};
+  paint();
+  if(bad==='phone')setErr('phone','ePhone');else if(bad==='name')setErr('name','eName');else if(bad)setErr('form',bad);
+  else{$('ok').focus({preventScroll:true});$('panel').scrollIntoView({block:'start',behavior:'smooth'});}
+});
+
+paint();
+// WhatsApp number comes from the teacher's Settings page, so it is never written in the code
+fetch(API+'public_brand',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).then(b=>{wa=cleanPhone(String(b&&b.wa||''));paint();}).catch(()=>{});
+</script>
+</body>
+</html>

@@ -48,7 +48,7 @@ function updateSbProg(){
   document.getElementById('sbpb').style.width=Math.round(d/t*100)+'%';
 }
 
-function updateDots(){try{updAttBadge();}catch(e){}
+function updateDots(){try{updAttBadge();updSuBadge();}catch(e){}
   const unread=notifications.filter(n=>!n.read).length;
   const pending=payRequests.filter(r=>r.status==='pending').length;
   const nd=document.getElementById('notif-dot');

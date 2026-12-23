@@ -256,6 +256,7 @@ function saveSess(){
 // ═══════════════════════════════════════════════════
 let curStuId=null;
 function renderStudents(){
+  renderSignups();
   const el=document.getElementById('students-list');
   if(!students.length){el.innerHTML='<div class="empty" style="grid-column:1/-1">No students yet</div>';return;}
   el.innerHTML=students.map(s=>`
@@ -286,7 +287,7 @@ function fillTempFields(s){
 }
 function openAddStudent(presetClass){
   document.getElementById('m-add-stu-title').textContent='Add student';
-  document.getElementById('m-add-student')._eid=null;
+  document.getElementById('m-add-student')._eid=null; _suFrom=null;
   ['st-name','st-id','st-phone','st-pw','st-notes'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('st-pw').placeholder='Set a secure password';document.getElementById('st-pw-hint').textContent='(min 6 chars)';
   document.getElementById('st-id').value=nextStudentId(); const pwe=document.getElementById('st-pw'); pwe.value=genPassword(); showPwStr(pwe,'st-pw-str');
@@ -332,6 +333,7 @@ const group=document.getElementById('st-grp').value;
     if(students.find(x=>x.id===id)){toast2('ID already exists');return;}
     students.push({id,name,phone,pw,fee,group,grade,classId,hostClassId,allowedLessons,price,parentName,parentPhone,parentNote,satDate,satCustom,notes,attendance:{}});
     addNotif('New student registered: '+name,'info');
+    if(_suFrom){suSet(_suFrom,'added');_suFrom=null;}
   }
   sv('students',students); students.forEach(x=>delete x.pw); // password is stored scrambled on the server only
   closeModal('m-add-student'); renderStudents(); if(_curPage()==='groups')renderGroups(); toast2('Student saved');

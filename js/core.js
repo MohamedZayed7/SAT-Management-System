@@ -182,7 +182,7 @@ async function loadAllFromDB(){
   settings=m.settings||settings; if(m.faqData)faqData=m.faqData;
   extras=m.extras||[]; tests=m.tests||null; testScores=m.testScores||{}; sessRecords=m.sessRecords||{};
   classes=m.classes||[]; classProgress=m.classProgress||{}; myRate=m.myRate||null; income=(m.income&&typeof m.income==='object')?m.income:{};
-  await Promise.all([loadBB(),loadActivity()]);
+  await Promise.all([loadBB(),loadActivity(),loadSignups()]);
   // keep CU pointing at the fresh record
   if(CU){const fresh=(CR==='student'?students:teachers).find(x=>x.id===CU.id);if(fresh)CU=fresh;}
   return true;
@@ -199,6 +199,7 @@ function rerenderCurrent(){
 }
 let _syncT=null,_syncKeys=new Set();
 function handleChange(payload){
+  if(payload&&payload.new&&payload.new.key==='signups'&&(PMODE||CR==='student'))return; // new sign-ups concern staff only
   if(PMODE&&payload&&payload.new){pRefreshSoon();return;}
   if(!CU||!payload||!payload.new)return;
   const k=payload.new.key;
@@ -208,7 +209,8 @@ function handleChange(payload){
     const ks=[..._syncKeys]; _syncKeys.clear();
     if(ks.includes('pay_requests'))await loadPayRequests();
     if(ks.includes('bb_results'))await loadBB();
-    if(ks.some(x=>x!=='pay_requests'&&x!=='bb_results'))await loadAllFromDB();
+    if(ks.includes('signups'))await loadSignups();
+    if(ks.some(x=>x!=='pay_requests'&&x!=='bb_results'&&x!=='signups'))await loadAllFromDB();
     rerenderCurrent();
   },400);
 }
@@ -254,7 +256,7 @@ en:{student:'Student',parent:'Parent',teacher:'Teacher',sid:'Student ID',pw:'Pas
  quizzes:'Quiz results',scores:'Score progress',noScores:'No practice tests submitted yet',latest:'Latest',best:'Best',
  payments:'Payments',rate:'Price per session',egp:'EGP',pendingN:'{n} payment(s) waiting for approval',lesson:'Lesson {n}',extra:'Extra session',
  noPay:'No payments yet',note:"Teacher's note",msg:'Message teacher',pdf:'Download PDF',addChild:'Add another child',signout:'Sign out',
- add:'Add',cancel:'Cancel',noRec:'No sessions recorded yet',noQz:'No quizzes yet',expired:'Please sign in again.',childOf:'Child'},
+ add:'Add',cancel:'Cancel',newHere:'New student?',joinUs:'Sign up here',noRec:'No sessions recorded yet',noQz:'No quizzes yet',expired:'Please sign in again.',childOf:'Child'},
 ar:{student:'طالب',parent:'ولي أمر',teacher:'مدرس',sid:'كود الطالب',pw:'كلمة السر',user:'اسم المستخدم',signin:'دخول',
  forgot:'نسيت كلمة السر؟ اسأل مستر محمد على واتساب.',pHelp:'استخدم كود الطالب وكلمة السر الخاصة بابنك أو ابنتك.',
  needS:'كود الطالب وكلمة السر مطلوبين.',needT:'اسم المستخدم وكلمة السر مطلوبين.',noconn:'لا يوجد اتصال — تأكد من الإنترنت وأعد تحميل الصفحة.',
@@ -266,7 +268,7 @@ ar:{student:'طالب',parent:'ولي أمر',teacher:'مدرس',sid:'كود ا�
  quizzes:'نتائج الاختبارات',scores:'تطور الدرجات',noScores:'لم يتم إرسال اختبارات تجريبية بعد',latest:'الأحدث',best:'الأعلى',
  payments:'المدفوعات',rate:'سعر الحصة',egp:'جنيه',pendingN:'{n} دفعة في انتظار التأكيد',lesson:'الدرس {n}',extra:'حصة إضافية',
  noPay:'لا توجد مدفوعات بعد',note:'ملاحظة المدرس',msg:'راسل المدرس',pdf:'تحميل PDF',addChild:'إضافة ابن/ابنة أخرى',signout:'خروج',
- add:'إضافة',cancel:'إلغاء',noRec:'لا توجد حصص مسجلة بعد',noQz:'لا توجد اختبارات بعد',expired:'برجاء تسجيل الدخول مرة أخرى.',childOf:'الطالب'}};
+ add:'إضافة',cancel:'إلغاء',newHere:'طالب جديد؟',joinUs:'سجّل من هنا',noRec:'لا توجد حصص مسجلة بعد',noQz:'لا توجد اختبارات بعد',expired:'برجاء تسجيل الدخول مرة أخرى.',childOf:'الطالب'}};
 function curLang(){return _lsGet('lang',null)==='ar'?'ar':'en';}
 function tr(k,v){let s=(I18N[curLang()]||I18N.en)[k]; if(s==null)s=I18N.en[k]||k; if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]); return s;}
 let _arFont=false;
@@ -487,7 +489,7 @@ const faqBtn=document.getElementById('faq-add-btn');if(faqBtn)faqBtn.style.displ
 function logout(){
   if(TOKEN&&DB)DB.rpc('logout',{p_token:TOKEN}).then(()=>{},()=>{});
   TOKEN=null; _lsSet('token',null); CU=null; CR=null;
-  students=[];teachers=[];payments=[];payRequests=[];notifications=[];income={}; document.body.dataset.role=''; // clear data from memory
+  students=[];teachers=[];payments=[];payRequests=[];notifications=[];income={};signups=[]; document.body.dataset.role=''; // clear data from memory
   document.getElementById('app').style.display='none';
   document.getElementById('login-screen').style.display='flex';
   document.getElementById('lu').value=''; document.getElementById('lp').value='';
