@@ -93,7 +93,10 @@ function togL(n){openL=(openL===n)?null:n; renderCurriculum();}
 function grpSess(cid){return sessions.filter(s=>s.classId===cid&&s.date&&!(s.studentIds&&s.studentIds.length)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));}
 function lessonSess(n,cid){cid=cid===undefined?myClassId():cid;if(!cid)return null;const l=grpSess(cid).filter(s=>+s.lessonNum===+n);return l.find(s=>s.rec)||l[0]||null;}
 function hwDue(n,cid){const s=lessonSess(n,cid);if(!s)return null;const st=sessStart(s);const nx=grpSess(s.classId).map(sessStart).find(d=>d&&d>st);return nx||null;}
-function recFor(n,cid){const s=lessonSess(n,cid);if(s&&s.rec)return{url:s.rec,pass:s.recPass||'',dur:+s.recDur||0,auto:!!s.recAuto};const ld=gl(n);return ld.recLink?{url:ld.recLink,pass:'',dur:0,auto:false}:null;}
+function recFor(n,cid){const s=lessonSess(n,cid);if(s&&s.rec)return{url:s.rec,pass:s.recPass||'',dur:+s.recDur||0,auto:!!s.recAuto};
+  // The lesson's own link is one group's old recording: never show it to a group whose recordings come from Zoom
+  if(grpSess(cid===undefined?myClassId():cid).some(x=>x.recAuto))return null;
+  const ld=gl(n);return ld.recLink?{url:ld.recLink,pass:'',dur:0,auto:false}:null;}
 function fmtDue(d){return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});}
 function leftTxt(d){const ms=d-Date.now();if(ms<=0)return'Deadline passed';const m=Math.floor(ms/60000),dd=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;
   return (dd?dd+' day'+(dd!==1?'s':'')+' ':'')+(dd||h?h+' hour'+(h!==1?'s':'')+' ':'')+(dd?'':mm+' min ')+'left';}
