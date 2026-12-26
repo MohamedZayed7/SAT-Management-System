@@ -56,8 +56,9 @@ function renderLB(n,ld){
       <div class="fg2" style="margin-bottom:10px">
         <div class="fg"><label class="fl">Google Form homework link</label>
           <input type="url" value="${esc(ld.hwLink)}" placeholder="https://forms.gle/..." onchange="slF(${n},'hwLink',this.value)"></div>
-        <div class="fg"><label class="fl">Fallback recording link <span style="font-size:11px;color:var(--text3)">(Zoom recordings are added per group automatically)</span></label>
-          <input type="url" value="${esc(ld.recLink||'')}" placeholder="https://drive.google.com/..." onchange="slF(${n},'recLink',this.value)"></div>
+        ${myClassId()?`<div class="fg"><label class="fl">Saved recording link, only for ${esc(clsName(myClassId())||'this group')} <span style="font-size:11px;color:var(--text3)">(Zoom recordings are added automatically)</span></label>
+          <input type="url" value="${esc(grpRec(n).url||'')}" placeholder="https://drive.google.com/..." onchange="setGrpRec(${n},'url',this.value)">
+          <input type="text" value="${esc(grpRec(n).pass||'')}" placeholder="Passcode (optional)" style="margin-top:6px" onchange="setGrpRec(${n},'pass',this.value)"></div>`:''}
       </div>
       ${myClassId()?`<div style="font-size:11px;color:var(--text3);margin:2px 0 6px">What ${esc(clsName(myClassId())||'this group')} sees:</div>${recBlock(recFor(n))}${hwBlock(ld,n)}`:''}
       <div class="fg" style="margin-bottom:10px;margin-top:10px"><label class="fl">Book content &amp; lesson notes</label>
@@ -93,10 +94,17 @@ function togL(n){openL=(openL===n)?null:n; renderCurriculum();}
 function grpSess(cid){return sessions.filter(s=>s.classId===cid&&s.date&&!(s.studentIds&&s.studentIds.length)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));}
 function lessonSess(n,cid){cid=cid===undefined?myClassId():cid;if(!cid)return null;const l=grpSess(cid).filter(s=>+s.lessonNum===+n);return l.find(s=>s.rec)||l[0]||null;}
 function hwDue(n,cid){const s=lessonSess(n,cid);if(!s)return null;const st=sessStart(s);const nx=grpSess(s.classId).map(sessStart).find(d=>d&&d>st);return nx||null;}
-function recFor(n,cid){const s=lessonSess(n,cid);if(s&&s.rec)return{url:s.rec,pass:s.recPass||'',dur:+s.recDur||0,auto:!!s.recAuto};
-  // The lesson's own link is one group's old recording: never show it to a group whose recordings come from Zoom
-  if(grpSess(cid===undefined?myClassId():cid).some(x=>x.recAuto))return null;
-  const ld=gl(n);return ld.recLink?{url:ld.recLink,pass:'',dur:0,auto:false}:null;}
+// Saved recording links belong to one group: lessonData[n].recs = {classId:{url,pass}}
+function grpRec(n,cid){cid=cid===undefined?myClassId():cid;return ((gl(n).recs||{})[cid])||{};}
+function setGrpRec(n,f,v){const cid=myClassId();if(!cid)return;const ld=lessonData[n]||{...gl(n)};
+  const r={...grpRec(n,cid),[f]:v.trim()}, recs={...(ld.recs||{})}; if(r.url||r.pass)recs[cid]=r;else delete recs[cid];
+  slF(n,'recs',recs);}
+function recFor(n,cid){
+  cid=cid===undefined?myClassId():cid;
+  const s=lessonSess(n,cid);if(s&&s.rec)return{url:s.rec,pass:s.recPass||'',dur:+s.recDur||0,auto:!!s.recAuto};
+  const own=grpRec(n,cid);if(own.url)return{url:own.url,pass:own.pass||'',dur:0,auto:false};
+  // Older links saved without a group: never show them to a group whose recordings come from Zoom
+  const old=gl(n).recLink;return old&&!grpSess(cid).some(x=>x.recAuto)?{url:old,pass:'',dur:0,auto:false}:null;}
 function fmtDue(d){return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});}
 function leftTxt(d){const ms=d-Date.now();if(ms<=0)return'Deadline passed';const m=Math.floor(ms/60000),dd=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;
   return (dd?dd+' day'+(dd!==1?'s':'')+' ':'')+(dd||h?h+' hour'+(h!==1?'s':'')+' ':'')+(dd?'':mm+' min ')+'left';}
