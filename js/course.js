@@ -73,14 +73,25 @@ function updateLesson(i,field,val){
   toast2('Lesson updated');
 }
 
+// Sessions already taught from lesson n onwards: their recordings and payments stay on the old lesson number
+function taughtFrom(n){const now=new Date();return sessions.filter(s=>+s.lessonNum>=n&&sessStart(s)&&sessStart(s)<=now).length;}
+function taughtWarn(n){const c=taughtFrom(n);return c?'\n\nWarning: '+c+' session'+(c!==1?'s':'')+' already taught from lesson '+n+' onwards will keep their old lesson number, so their recordings and payments can end up next to a different lesson.':'';}
+// Number the lessons 1, 2, 3… again after a delete or a move. Each lesson's saved content
+// (homework, recording link, notes) moves with it, and upcoming sessions get the new lesson title.
+function renumberLessons(){
+  const moved={};
+  LESSONS.forEach((l,idx)=>{if(lessonData[l.n])moved[idx+1]=lessonData[l.n];l.n=idx+1;});
+  lessonData=moved;
+  const now=new Date(); let ch=false;
+  sessions.forEach(s=>{const st=sessStart(s), L=LESSONS.find(l=>l.n===+s.lessonNum);
+    if(!L||!st||st<=now||!/^Lesson \d+: /.test(s.title||''))return;
+    const t='Lesson '+L.n+': '+L.title; if(s.title!==t){s.title=t;ch=true;}});
+  sv('lessons',LESSONS); sv('lessonData',lessonData); if(ch)sv('sessions',sessions);
+}
 function deleteLesson(i){
-  if(!confirm('Delete lesson "'+LESSONS[i].title+'"? Its saved content (notes, links) will also be removed.'))return;
-  const n=LESSONS[i].n;
+  if(!confirm('Delete lesson "'+LESSONS[i].title+'"? Its saved content (notes, links) will also be removed.'+taughtWarn(LESSONS[i].n)))return;
   LESSONS.splice(i,1);
-  // renumber
-  LESSONS.forEach((l,idx)=>l.n=idx+1);
-  sv('lessons',LESSONS);
-  if(lessonData[n]){delete lessonData[n];sv('lessonData',lessonData);}
+  renumberLessons();
   renderManageCourse();
   updateSbProg();
   toast2('Lesson deleted');
@@ -200,10 +211,11 @@ function initLessonDrag(){
         c.style.borderBottom='';
       });
       if(dragIdx!==null && overIdx!==null && dragIdx!==overIdx){
+        const warn=taughtWarn(Math.min(LESSONS[dragIdx].n,LESSONS[overIdx].n));
+        if(warn&&!confirm('Move this lesson?'+warn)){dragIdx=null;overIdx=null;return;}
         const moved=LESSONS.splice(dragIdx,1)[0];
         LESSONS.splice(overIdx,0,moved);
-        LESSONS.forEach((l,i)=>l.n=i+1);
-        sv('lessons',LESSONS);
+        renumberLessons();
         updateSbProg();
         renderManageCourse();
         toast2('Lesson order saved');
