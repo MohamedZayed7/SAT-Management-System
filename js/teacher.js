@@ -9,6 +9,7 @@ function renderCurriculum(){
   document.getElementById('curr-title').textContent='Curriculum — '+vl.length+' Lessons';
   const cs=document.getElementById('curr-class');
   if(cs){cs.style.display=(CR!=='student'&&classes.length)?'':'none';if(CR!=='student')fillClassSelect('curr-class');}
+  defClassBtn();
   const hint=document.getElementById('curr-hint');
   if(hint)hint.style.display=(CR!=='student'&&classes.length)?'':'none';
   let html='';
@@ -729,7 +730,22 @@ function sqScore(id,sid,f,v){
 let curClass='';
 function clsById(id){return classes.find(c=>c.id===id);}
 function clsName(id){const c=clsById(id);return c?c.name:'';}
-function myClassId(){return CR==='student'?(CU&&(CU.hostClassId||CU.classId))||'':(curClass||(classes[0]&&classes[0].id)||'');}
+function myClassId(){return CR==='student'?(CU&&(CU.hostClassId||CU.classId))||'':(curClass||defClassId());}
+// the group every page starts on: the one marked default, otherwise the first
+function defClassId(){return (classes.find(c=>c.def)||classes[0]||{}).id||'';}
+function setDefClass(id){
+  const c=clsById(id);if(!c)return;
+  classes.forEach(x=>{if(x.id===id)x.def=true;else delete x.def;});
+  sv('classes',classes); renderCurriculum(); toast2(c.name+' is now the default group');
+}
+function defClassBtn(){
+  const b=document.getElementById('curr-def');if(!b)return;
+  const on=!!(clsById(myClassId())||{}).def;
+  b.style.display=(CR!=='student'&&classes.length>1)?'':'none';
+  b.textContent=on?'★ Default group':'☆ Make default';
+  b.disabled=on; b.classList.toggle('on',on);
+  b.title=on?'The site opens on this group. To change it, choose another group and make it the default.':'Open the site on this group every time';
+}
 function lessonAllowed(n){const a=(CU&&CU.allowedLessons)||[];return !a.length||a.map(Number).includes(+n);}
 function lessonStatus(n,cid){
   cid=cid===undefined?myClassId():cid;
