@@ -591,3 +591,6 @@ body.stu-ar #toast-el{font-family:'Noto Kufi Arabic',Tahoma,sans-serif}
 
 /* Lesson picker in payment tables */
 .tbl select.pay-ls{width:auto;min-width:0;padding:3px 22px 3px 8px;font-size:12px;max-width:130px;cursor:pointer}
+
+/* default group button (Curriculum) */
+#curr-def.on{color:var(--accent);border-color:var(--accent);background:transparent;cursor:default;opacity:1}
