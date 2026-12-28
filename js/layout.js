@@ -241,7 +241,7 @@ function renderDashboard(){
    document.getElementById('dash-right').innerHTML=`<div class="st" style="margin-bottom:10px">My lesson progress</div>`+
       visibleLessons().map(l=>{
         const att2=CU.attendance&&CU.attendance[l.n];
-        const paid=isPaid(CU.id,l.n); const open=lessonOpen(l.n);
+        const paid=isPaid(CU.id,l.n)||lessonGranted(l.n); const open=lessonOpen(l.n);
         return`<div style="display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid var(--border)">
           <span class="bge ${DI[l.d]?.c||'bgray'}" style="font-size:11px;min-width:24px;justify-content:center">L${l.n}</span>
           <span style="font-size:12px;color:var(--text);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(l.title)}</span>
