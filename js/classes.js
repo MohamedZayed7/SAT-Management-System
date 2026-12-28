@@ -92,7 +92,7 @@ function gSchedule(id){
 function nextGroupName(name){const m=name.match(/^(.*\s)([A-Y])$/);if(m)return m[1]+String.fromCharCode(m[2].charCodeAt(0)+1);const n=name.match(/^(.*\s)(\d+)$/);if(n)return n[1]+(+n[2]+1);return name+' B';}
 function renderGroups(){
   const el=document.getElementById('groups-content'); if(!el)return;
-  if(!selGroup||!clsById(selGroup))selGroup=(classes[0]||{}).id||'';
+  if(!selGroup||!clsById(selGroup))selGroup=defClassId();
   const cards=classes.map(c=>{const n=gMembers(c.id).length,mx=gMax(c),tmp=gType(c)==='temporary';
     return `<div class="card cp gcard ${selGroup===c.id?'gsel':''}" style="--gc:${gColour(c.id)}" onclick="selGroup='${c.id}';renderGroups()">
       <span class="gtype ${tmp?'tmp':''}">${tmp?'Temporary':'Trial group'}</span>
@@ -176,7 +176,7 @@ function seatCheck(c,sid){
   const nn=nextGroupName(c.name); const ex=classes.find(x=>x.name===nn);
   if(!confirm(c.name+' is full ('+mx+'/'+mx+').\n\nOK = add this student to "'+nn+'"'+(ex?'':' (new group, same settings)')+'\nCancel = go back'))return null;
   if(ex)return ex;
-  const g={...c,id:'c'+Date.now(),name:nn}; classes.push(g); sv('classes',classes); return g;
+  const g={...c,id:'c'+Date.now(),name:nn}; delete g.def; classes.push(g); sv('classes',classes); return g;
 }
 function onStuClassChange(){
   const c=clsById(document.getElementById('st-class').value); const tmp=gType(c)==='temporary';
