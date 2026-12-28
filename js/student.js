@@ -35,7 +35,7 @@ function renderMySchedule(){
   if(past.length){
     html+=`<hr class="d"><div class="sh"><div class="st" style="color:var(--text3)">Past sessions</div></div>`;
     past.slice(-8).reverse().forEach(s=>{
-      const paid=canAccessSess(CU.id,s);
+      const paid=canAccessSess(CU.id,s)||!!s.rec; // the server only sends a recording this student may watch
       html+=`<div class="card cp" style="margin-bottom:8px;opacity:.75;display:flex;align-items:center;gap:10px">
         <span class="bge bgray">${esc(s.date||'')}</span>
         <span style="font-size:13px;flex:1">${esc(s.title)}</span>
@@ -49,7 +49,7 @@ function renderMySchedule(){
  html+=`<hr class="d"><div class="st" style="margin-bottom:12px">My attendance</div>`;
   html+=visibleLessons().map(l=>{
     const att=CU.attendance&&CU.attendance[l.n];
-    const paid=isPaid(CU.id,l.n); const open=lessonOpen(l.n);
+    const paid=isPaid(CU.id,l.n)||lessonGranted(l.n); const open=lessonOpen(l.n);
     return`<div style="display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid var(--border)">
       <span class="bge ${DI[l.d]?.c||'bgray'}" style="font-size:11px;min-width:24px;justify-content:center">L${l.n}</span>
       <span style="font-size:12px;flex:1;color:var(--text)">${esc(l.title)}</span>

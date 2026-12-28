@@ -25,7 +25,7 @@ function renderCurriculum(){
       <span class="ltit">${esc(l.title)}</span>
       <span class="dtag">${di.l||''}</span>
       ${staff&&l.q?`<span class="bge bgray" style="margin-left:4px" title="Approximate number of SAT questions on this topic">≈${esc(l.q)} on SAT</span>`:''}
-      ${staff?`<span class="spl ${sc}" style="margin-left:8px" onclick="cycStat(event,${l.n})">${sl}</span>`:(lessonAllowed(l.n)?stHtml:'<span class="lst"><span class="ic">—</span>Not in your plan</span>')}
+      ${staff?`<span class="spl ${sc}" style="margin-left:8px" onclick="cycStat(event,${l.n})">${sl}</span>`:(lessonGranted(l.n)&&ld.status==='pending'?'<span class="lst done"><span class="ic">✓</span>Open</span>':lessonAllowed(l.n)||lessonGranted(l.n)?stHtml:'<span class="lst"><span class="ic">—</span>Not in your plan</span>')}
       <span style="color:var(--text3);font-size:11px;margin-left:6px">${isOpen?'▲':'▼'}</span>
     </div>${isOpen?renderLB(l.n,ld):''}
     </div>`;
@@ -62,6 +62,7 @@ function renderLB(n,ld){
           <input type="text" value="${esc(grpRec(n).pass||'')}" placeholder="Passcode (optional)" style="margin-top:6px" onchange="setGrpRec(${n},'pass',this.value)"></div>`:''}
       </div>
       ${myClassId()?`<div style="font-size:11px;color:var(--text3);margin:2px 0 6px">What ${esc(clsName(myClassId())||'this group')} sees:</div>${recBlock(recFor(n))}${hwBlock(ld,n)}`:''}
+      ${grantBox(n)}
       <div class="fg" style="margin-bottom:10px;margin-top:10px"><label class="fl">Book content &amp; lesson notes</label>
         <textarea placeholder="Write your explanation, formulas, examples..." onchange="slF(${n},'bookContent',this.value)" style="min-height:120px">${esc(ld.bookContent)}</textarea></div>
       <div class="fg"><label class="fl">Private session notes</label>
@@ -74,7 +75,7 @@ function renderLB(n,ld){
   }
   // Student view
   if(!lessonOpen(n)) return`<div class="lrbody"><div class="lock-box">Not taught yet — this lesson opens when your group reaches it.</div></div>`;
-  const paid=isPaid(CU.id,n);
+  const paid=isPaid(CU.id,n)||lessonGranted(n);
   return`<div class="lrbody">
     ${!paid?`<div class="lock-box">
       <strong style="color:var(--red)">Session locked.</strong> This lesson requires payment to access.<br>
@@ -90,10 +91,51 @@ function renderLB(n,ld){
   </div>`;
 }
 
+// ── Lessons opened without a payment (teacher only, payments are never changed) ──
+function grantOf(n,cid){cid=cid===undefined?myClassId():cid;return ((lessonGrants[cid]||{})[n])||{};}
+function lessonFrom(n,cid){return +grantOf(n,cid).from||0;}
+function lessonGranted(n){return CR==='student'&&!!grantOf(n).open;} // decided by the server
+function setGrant(n,ch){
+  const cid=myClassId();if(!cid)return;const g={...grantOf(n,cid),...ch},all=lessonGrants[cid]||(lessonGrants[cid]={});
+  if(!g.from)delete g.from;if(!g.all)delete g.all;if(!(g.ids&&g.ids.length))delete g.ids;
+  if(Object.keys(g).length)all[n]=g;else delete all[n];
+  sv('lessonGrants',lessonGrants);updateSbProg();toast2('Saved');renderCurriculum();
+}
+function togGrant(n,sid){const ids=(grantOf(n).ids||[]).slice(),i=ids.indexOf(sid);if(i<0)ids.push(sid);else ids.splice(i,1);setGrant(n,{ids});}
+// Why this student can or can't open lesson n
+function grantState(st,n,cid){
+  const al=(st.allowedLessons||[]).map(Number),inPlan=m=>!al.length||al.includes(+m),byHand=m=>{const g=grantOf(m,cid);return (g.ids||[]).includes(st.id)?'one':g.all&&inPlan(m)?'all':'';};
+  const h=byHand(n),f=lessonFrom(n,cid),taught=m=>['done','progress'].includes(lessonStatus(m,cid));
+  if(h==='one')return{on:1,hand:1,t:'Opened by you'};
+  if(h==='all')return{on:1,t:'Opened for the group'};
+  if(inPlan(n)){
+    if(isPaid(st.id,+n)&&taught(n))return{on:1,t:'Paid'};
+    if(f&&(byHand(f)||isPaid(st.id,f)&&taught(f)))return{on:1,t:'Included with Lesson '+f};
+  }
+  return{on:0,t:!inPlan(n)?'Not in their plan':isPaid(st.id,+n)?'Paid, not taught yet':'Not paid'};
+}
+function grantBox(n){
+  const cid=myClassId();if(CR!=='teacher'||!cid)return '';
+  const g=grantOf(n,cid),used=Object.values(lessonGrants[cid]||{}).some(x=>+x.from===+n);
+  const mem=students.filter(s=>(s.hostClassId||s.classId)===cid);
+  const own=g.from?grpSess(cid).find(s=>+s.lessonNum===+n):null;
+  return `<div class="xbox gbox">
+    <div class="xt">Who can open this lesson <span class="gsub">${esc(clsName(cid))}</span></div>
+    <div class="xs" style="margin:2px 0 10px">Opens the recording and homework without a payment. Payment totals don't change, and live Zoom links still need a payment.</div>
+    ${used?`<div class="xs" style="margin-bottom:10px">Another lesson is set as taught in the same session as this one.</div>`:`<label class="fl" for="gf-${n}">Taught in the same session as</label>
+    <select id="gf-${n}" onchange="setGrant(${n},{from:+this.value})" style="margin-bottom:6px"><option value="0">Its own session</option>${
+      LESSONS.filter(l=>l.n!==n&&!lessonFrom(l.n,cid)).map(l=>`<option value="${l.n}" ${+g.from===l.n?'selected':''}>Lesson ${l.n}: ${esc(l.title)}</option>`).join('')}</select>
+    ${g.from?`<div class="xs" style="margin-bottom:10px">Students who paid for Lesson ${g.from} get this lesson too, with the same recording.</div>`:''}
+    ${own?`<div class="gwarn">The ${esc(own.date)} session is numbered Lesson ${n}. If you will teach a different lesson in it, change its number. <button class="btn bxs" onclick="editSess(event,'${esc(own.id)}')">Edit session</button></div>`:''}`}
+    <div class="grow gall"><span class="gn">Whole group</span><button class="btn bxs ${g.all?'bd':'bg2'}" onclick="setGrant(${n},{all:${!g.all}})">${g.all?'Stop opening for all':'Open for all'}</button></div>
+    ${mem.map(s=>{const st=grantState(s,n,cid);return `<div class="grow"><span class="gn">${esc(s.name)}</span><span class="bge ${st.on?'bgr':'bgray'}">${st.t}</span>${
+      st.hand?`<button class="btn bxs bd" onclick="togGrant(${n},'${esc(s.id)}')">Close</button>`:st.on?'':`<button class="btn bxs bg2" onclick="togGrant(${n},'${esc(s.id)}')">Open</button>`}</div>`;}).join('')||'<div class="xs">No students in this group yet</div>'}
+  </div>`;
+}
 function togL(n){openL=(openL===n)?null:n; renderCurriculum();}
 // ── Group sessions → recording + homework deadline ──
 function grpSess(cid){return sessions.filter(s=>s.classId===cid&&s.date&&!(s.studentIds&&s.studentIds.length)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));}
-function lessonSess(n,cid){cid=cid===undefined?myClassId():cid;if(!cid)return null;const l=grpSess(cid).filter(s=>+s.lessonNum===+n);return l.find(s=>s.rec)||l[0]||null;}
+function lessonSess(n,cid){cid=cid===undefined?myClassId():cid;if(!cid)return null;n=lessonFrom(n,cid)||n;const l=grpSess(cid).filter(s=>+s.lessonNum===+n);return l.find(s=>s.rec)||l[0]||null;}
 function hwDue(n,cid){const s=lessonSess(n,cid);if(!s)return null;const st=sessStart(s);const nx=grpSess(s.classId).map(sessStart).find(d=>d&&d>st);return nx||null;}
 // Saved recording links belong to one group: lessonData[n].recs = {classId:{url,pass}}
 function grpRec(n,cid){cid=cid===undefined?myClassId():cid;return ((gl(n).recs||{})[cid])||{};}
@@ -103,7 +145,7 @@ function setGrpRec(n,f,v){const cid=myClassId();if(!cid)return;const ld=lessonDa
 function recFor(n,cid){
   cid=cid===undefined?myClassId():cid;
   const s=lessonSess(n,cid);if(s&&s.rec)return{url:s.rec,pass:s.recPass||'',dur:+s.recDur||0,auto:!!s.recAuto};
-  const own=grpRec(n,cid);if(own.url)return{url:own.url,pass:own.pass||'',dur:0,auto:false};
+  let own=grpRec(n,cid);if(!own.url&&lessonFrom(n,cid))own=grpRec(lessonFrom(n,cid),cid);if(own.url)return{url:own.url,pass:own.pass||'',dur:0,auto:false};
   // Older links saved without a group: never show them to a group whose recordings come from Zoom
   const old=gl(n).recLink;return old&&!grpSess(cid).some(x=>x.recAuto)?{url:old,pass:'',dur:0,auto:false}:null;}
 function fmtDue(d){return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});}
@@ -751,6 +793,7 @@ function lessonStatus(n,cid){
   cid=cid===undefined?myClassId():cid;
   if(cid&&classes.length){
     const v=(classProgress[cid]||{})[n]; if(v)return v;          // set by the teacher
+    const f=lessonFrom(n,cid); if(f)return lessonStatus(f,cid);  // taught in the same session as lesson f
     // otherwise: open automatically once this group's session for the lesson has started
     const now=Date.now();
     return sessions.some(s=>s.classId===cid&&+s.lessonNum===+n&&s.date&&new Date(s.date+'T'+(s.time||'00:00'))<=now)?'done':'pending';
@@ -763,7 +806,7 @@ function setLessonStatus(n,v,cid){
   else slF(n,'status',v);
   updateSbProg();
 }
-function lessonOpen(n){return lessonAllowed(n)&&['done','progress'].includes(lessonStatus(n));} // unlocked for student's group
+function lessonOpen(n){return lessonGranted(n)||lessonAllowed(n)&&['done','progress'].includes(lessonStatus(n));} // unlocked for student's group
 function sessionsFor(st){ // sessions visible to a student (mirrors the server rules)
   const al=(st.allowedLessons||[]).map(Number);
   return sessions.filter(s=>{
@@ -804,6 +847,7 @@ function delClass(id){
   if(n){toast2('Move its '+n+' student(s) to another group first');return;}
   if(!confirm('Delete group "'+clsName(id)+'"?'))return;
   classes=classes.filter(c=>c.id!==id); delete classProgress[id];
+  if(lessonGrants[id]){delete lessonGrants[id];sv('lessonGrants',lessonGrants);}
   sv('classes',classes); sv('classProgress',classProgress); if(curClass===id)curClass=''; renderClassesList();
 }
 

@@ -181,7 +181,7 @@ async function loadAllFromDB(){
   payments=m.payments||[]; sessions=m.sessions||[]; notifications=m.notifications||[];
   settings=m.settings||settings; if(m.faqData)faqData=m.faqData;
   extras=m.extras||[]; tests=m.tests||null; testScores=m.testScores||{}; sessRecords=m.sessRecords||{};
-  classes=m.classes||[]; classProgress=m.classProgress||{}; myRate=m.myRate||null; income=(m.income&&typeof m.income==='object')?m.income:{};
+  classes=m.classes||[]; classProgress=m.classProgress||{}; lessonGrants=m.lessonGrants||{}; myRate=m.myRate||null; income=(m.income&&typeof m.income==='object')?m.income:{};
   announcements=Array.isArray(m.announcements)?m.announcements:[];
   await Promise.all([loadBB(),loadActivity()]);
   // keep CU pointing at the fresh record
@@ -408,6 +408,7 @@ let myRate=null, bbResults=[], bbModel=[], sessRecords={};
 let income        = {};   // teacher only: extra income per month, e.g. {'2026-12':6000} (assistant work)
 let classes       = [];   // groups, e.g. {id:'c1',name:'G11 — December',grade:'11',satDate:'2026-12-05'}
 let classProgress = {};   // {classId:{lessonNum:'pending'|'progress'|'done'}}
+let lessonGrants  = {};   // lessons opened without a payment: {classId:{lessonNum:{from,all,ids}}} (students get {from,open})
 let extras        = [];   // paid extra sessions
 let tests         = null; // book tests (defaults set below)
 let testScores    = {};   // {testId:{studentId:{score,note}}}

@@ -79,9 +79,15 @@ function taughtWarn(n){const c=taughtFrom(n);return c?'\n\nWarning: '+c+' sessio
 // Number the lessons 1, 2, 3… again after a delete or a move. Each lesson's saved content
 // (homework, recording link, notes) moves with it, and upcoming sessions get the new lesson title.
 function renumberLessons(){
-  const moved={};
+  const moved={}, newNo={}; LESSONS.forEach((l,idx)=>{newNo[l.n]=idx+1;});
   LESSONS.forEach((l,idx)=>{if(lessonData[l.n])moved[idx+1]=lessonData[l.n];l.n=idx+1;});
   lessonData=moved;
+  // Lessons opened by hand move with their lesson; `from` stays, because it points at a taught session and its payments
+  if(Object.keys(lessonGrants).length){
+    for(const c in lessonGrants){const o={};for(const n in lessonGrants[c])if(newNo[n])o[newNo[n]]=lessonGrants[c][n];
+      for(const n in o)if(o[n].from&&(+o[n].from===+n||(o[o[n].from]||{}).from))delete o[n].from;
+      lessonGrants[c]=o;}
+    sv('lessonGrants',lessonGrants);}
   const now=new Date(); let ch=false;
   sessions.forEach(s=>{const st=sessStart(s), L=LESSONS.find(l=>l.n===+s.lessonNum);
     if(!L||!st||st<=now||!/^Lesson \d+: /.test(s.title||''))return;
