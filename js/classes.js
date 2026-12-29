@@ -223,6 +223,33 @@ function attMissing(x){const r=sessRecords[x.id]||{};return sessAudience(x).filt
 function attPending(){const now=Date.now();return sessions.filter(x=>{const st=_attStart(x);return st&&+st+3600000<=now&&now-st<21*864e5&&sessAudience(x).length&&attMissing(x)>0;})
   .sort((a,b)=>_attStart(b)-_attStart(a));}
 function updAttBadge(){const b=document.getElementById('att-badge');if(!b)return;const n=(CR==='teacher'||CR==='assistant')?attPending().length:0;b.textContent=n;b.style.display=n?'':'none';}
+// ── Automatic attendance: a payment for the lesson = Present ──
+// Runs on the teacher's device after data loads, after a payment/session changes, and every minute.
+// Only fills blanks: anything marked by hand (including a mark that was tapped off, stored as x:1) always wins.
+// Automatic marks carry auto:1, so they are taken back if the payment is removed or moved to another lesson.
+const AUTO_ATT_FROM='2026-12-05';   // sessions before this date are left as they are
+const AUTO_ATT_PAY_DAYS=30;         // an older payment belongs to an earlier group's session of the same lesson
+function paidForSession(sid,x){const n=+x.lessonNum, d0=sessStart(x); if(!n||!d0)return false;
+  return payments.some(p=>p.studentId===sid&&+p.amount>0&&p.approved!==false&&!p.extraId&&+p.lesson===n&&p.date&&(d0-new Date(p.date+'T00:00'))/864e5<=AUTO_ATT_PAY_DAYS);}
+function autoAttend(loading){
+  if(CR!=='teacher'||!TOKEN)return; const now=Date.now(), todo=[];
+  sessions.forEach(x=>{const d0=sessStart(x); if(!+x.lessonNum||!d0||x.date<AUTO_ATT_FROM)return;
+    const rec=sessRecords[x.id]||{}, aud=new Set(sessAudience(x).map(s=>s.id));
+    new Set([...aud,...Object.keys(rec)]).forEach(sid=>{const r=rec[sid]||{}, due=+d0<=now&&aud.has(sid)&&paidForSession(sid,x);
+      if(due&&!r.a&&!r.x)todo.push([x,sid,true]); else if(r.auto&&!due)todo.push([x,sid,false]);});});
+  if(!todo.length)return;
+  // a mark is still being saved: fetch the fresh copy first (syncNow waits for the save and comes back here)
+  const busy=k=>k in _pendSave||Date.now()-(_lastSave[k]||0)<3000;
+  if(busy('sessRecords')||busy('students')){clearTimeout(autoAttend.t);autoAttend.t=setTimeout(syncNow,3200);return;}
+  let stuCh=false;
+  todo.forEach(([x,sid,on])=>{const rec=sessRecords[x.id]||(sessRecords[x.id]={}), r={...rec[sid]}, st=students.find(y=>y.id===sid);
+    if(on){r.a='P';r.auto=1;}else{delete r.a;delete r.auto;}
+    if(Object.keys(r).length)rec[sid]=r;else delete rec[sid];
+    if(st){if(!st.attendance)st.attendance={}; if(on?st.attendance[x.lessonNum]!==true:x.lessonNum in st.attendance){if(on)st.attendance[x.lessonNum]=true;else delete st.attendance[x.lessonNum];stuCh=true;}}});
+  sv('sessRecords',sessRecords); if(stuCh)sv('students',students);
+  if(loading!==true){updAttBadge();if(CU&&['attendance','dashboard'].includes(_curPage()))rerenderCurrent();}
+}
+setInterval(()=>{if(CU&&document.visibilityState==='visible')autoAttend();},60000);
 function openSessRecords(e,id){if(e)e.stopPropagation();const x=sessions.find(y=>y.id===id);if(!x)return;
   attSessId=id;if(attGroup&&x.classId!==attGroup)attGroup='';navTo('attendance');}
 function attStep(d){const L=attSessList(),i=L.findIndex(x=>x.id===attSessId),j=i+d;if(j<0||j>=L.length){toast2(d<0?'This is the first session':'This is the last session');return;}attSessId=L[j].id;renderAttendance();}
@@ -262,12 +289,12 @@ function attCopyHw(){const x=sessions.find(y=>y.id===attSessId); const u=x&&(les
   const ok=()=>toast2('Homework link copied');
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(u).then(ok,()=>prompt('Copy the homework link:',u));else prompt('Copy the homework link:',u);}
 function srRow(st,r,mx,other){const a=r.a||(st.attendance&&st.attendance[(sessions.find(y=>y.id===attSessId)||{}).lessonNum]?'P':'');
-  return `<div class="sr-row" data-sid="${esc(st.id)}"><div style="flex:1;min-width:0;font-weight:500">${esc(st.name.split(' ').slice(0,2).join(' '))} <span style="font-size:11px;color:var(--text3)">${esc(st.id)}</span>${other?' <span style="font-size:11px;color:var(--amber)">(other group)</span>':''}</div>
+  return `<div class="sr-row" data-sid="${esc(st.id)}"><div style="flex:1;min-width:0;font-weight:500">${esc(st.name.split(' ').slice(0,2).join(' '))} <span style="font-size:11px;color:var(--text3)">${esc(st.id)}</span>${other?' <span style="font-size:11px;color:var(--amber)">(other group)</span>':''}${r.auto?'<span class="sr-auto">Paid · marked automatically</span>':''}</div>
     <div class="seg seg3"><span data-v="P" class="${a==='P'?'on':''}" onclick="srSet(this,'P')">Present</span><span data-v="L" class="${a==='L'?'on':''}" onclick="srSet(this,'L')">Late</span><span data-v="A" class="${a==='A'?'on':''}" onclick="srSet(this,'A')">Absent</span></div>
     <input type="number" min="0" max="${+r.max||mx}" step="0.5" class="sr-hw" value="${esc(r.hw??'')}" ${r.max?`data-max="${+r.max}"`:''} placeholder="HW" onchange="attSave()"></div>`;}
 function attCount(){const rows=[...document.querySelectorAll('#sr-list .sr-row')];const m=rows.filter(r=>r.querySelector('.seg .on')).length;
   const c=document.getElementById('att-count');if(c)c.textContent=m+' of '+rows.length+' marked'+(m===rows.length&&rows.length?' ✓':'');}
-function srSet(el,v){const seg=el.parentElement;const was=el.classList.contains('on');[...seg.children].forEach(c=>c.classList.remove('on'));if(!was)el.classList.add('on');attSave();}
+function srSet(el,v){const seg=el.parentElement;const was=el.classList.contains('on');[...seg.children].forEach(c=>c.classList.remove('on'));if(!was)el.classList.add('on');seg.dataset.hand=1;const t=seg.parentElement.querySelector('.sr-auto');if(t)t.remove();attSave();}
 function srAllPresent(){document.querySelectorAll('#sr-list .sr-row .seg').forEach(seg=>{if(!seg.querySelector('.on'))seg.querySelector('[data-v="P"]').classList.add('on');});attSave();}
 function attSave(quiet){
   const x=sessions.find(y=>y.id===attSessId); if(!x)return; const mx=+((lessonData[x.lessonNum]||{}).hwMax)||10;
@@ -276,7 +303,9 @@ function attSave(quiet){
     const sid=row.dataset.sid, on=row.querySelector('.seg .on'), inp=row.querySelector('.sr-hw'); let hw=inp.value;
     const a=on?on.dataset.v:''; const rmx=+inp.dataset.max||+((old[sid]||{}).max)||mx;
     if(hw!==''&&(+hw<0||+hw>rmx)){bad=true;inp.style.borderColor='var(--red)';hw=(old[sid]&&old[sid].hw!=null)?String(old[sid].hw):'';}else inp.style.borderColor='';
-    if(a||hw!=='')rec[sid]={...(a?{a}:{}),...(hw!==''?{hw:+hw}:{}),...(hw!==''&&rmx!==mx?{max:rmx}:{})}; else delete rec[sid];
+    // auto = marked from a payment · x = teacher cleared it by hand, so it stays empty
+    const o1=old[sid]||{}, hand=!!row.querySelector('.seg').dataset.hand, auto=o1.auto&&a==='P'&&!hand, x1=!a&&(o1.x||hand);
+    if(a||x1||hw!=='')rec[sid]={...(a?{a}:{}),...(auto?{auto:1}:{}),...(x1?{x:1}:{}),...(hw!==''?{hw:+hw}:{}),...(hw!==''&&rmx!==mx?{max:rmx}:{})}; else delete rec[sid];
     const st=students.find(y=>y.id===sid); if(st&&+x.lessonNum){if(!st.attendance)st.attendance={};const v=a?a!=='A':undefined;
       if(st.attendance[x.lessonNum]!==v){if(v===undefined)delete st.attendance[x.lessonNum];else st.attendance[x.lessonNum]=v;stuCh=true;}}
   });
