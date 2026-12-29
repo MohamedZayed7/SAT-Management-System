@@ -656,6 +656,7 @@ body.stu-ar #toast-el{font-family:'Noto Kufi Arabic',Tahoma,sans-serif}
 @media(max-width:768px){
   .gs-bar kbd{display:none}.sb-brand .gs-bar{display:block;height:46px;margin-top:14px}.sb-brand .gs-in{padding:0 14px;font-size:14px;gap:9px}
   #gs-ov{padding:max(10px,env(safe-area-inset-top)) 10px 10px}.gs-box{max-height:calc(var(--gsh,100dvh) - 24px)}
+}
 
 /* Student window: details on the left, payments + report on the right (one column on phones) */
 .modal.stv{max-width:1120px}
