@@ -183,6 +183,7 @@ async function loadAllFromDB(){
   settings=m.settings||settings; if(m.faqData)faqData=m.faqData;
   extras=m.extras||[]; tests=m.tests||null; testScores=m.testScores||{}; sessRecords=m.sessRecords||{};
   classes=m.classes||[]; classProgress=m.classProgress||{}; lessonGrants=m.lessonGrants||{}; myRate=m.myRate||null; income=(m.income&&typeof m.income==='object')?m.income:{};
+  announcements=Array.isArray(m.announcements)?m.announcements:[];
   await Promise.all([loadBB(),loadActivity()]);
   try{autoAttend(true);}catch(e){console.warn('auto attendance',e);}
   // keep CU pointing at the fresh record
@@ -363,6 +364,7 @@ function renderParent(){
   <div class="pv-hero"><div><div class="pv-mut">${esc(tr('reportFor'))}</div><div class="pv-name">${esc(R.student.name||'')}</div><div class="pv-grp">${esc([R.student.group,R.grade?(ar?'الصف '+R.grade:'Grade '+R.grade):''].filter(Boolean).join(' · '))}</div></div>
     <span class="pv-live"><i></i>${esc(tr('live'))}</span></div>
   <div class="pv-next">${nx}</div>
+  ${nwParentHtml(R)}
   <div class="pv-k3">
     <div class="pv-k">${_pRing(attP,'var(--accent)')}<div class="pv-kl">${esc(tr('att'))}</div><div class="pv-ks">${esc(tr('ofS',{a:A.present||0,b:A.total||0}))}</div></div>
     <div class="pv-k">${_pRing(H.avg,'var(--text)')}<div class="pv-kl">${esc(tr('hw'))}</div><div class="pv-ks">${H.groupAvg!=null?esc(tr('grp',{v:H.groupAvg})):esc(tr('avgOf',{n:H.rows.length}))}</div></div>
@@ -492,7 +494,7 @@ function logout(){
   if(TOKEN&&DB)DB.rpc('logout',{p_token:TOKEN}).then(()=>{},()=>{});
   if(window.closeSearch)closeSearch();
   TOKEN=null; _lsSet('token',null); CU=null; CR=null;
-  students=[];teachers=[];payments=[];payRequests=[];notifications=[];income={}; document.body.dataset.role=''; // clear data from memory
+  students=[];teachers=[];payments=[];payRequests=[];notifications=[];income={};announcements=[];_nwTab=null;_nwEdit=null; document.body.dataset.role=''; // clear data from memory
   document.getElementById('app').style.display='none';
   document.getElementById('login-screen').style.display='flex';
   document.getElementById('lu').value=''; document.getElementById('lp').value='';
