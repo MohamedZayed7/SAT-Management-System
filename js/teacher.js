@@ -453,45 +453,46 @@ function openStuView(sid){
   const paid=payments.filter(p=>p.studentId===sid).reduce((a,p)=>a+(+p.amount||0),0);
   const att=getAttCount(sid);
   const satL=satLabel(s)||'Not set';
-  document.getElementById('stu-view-body').innerHTML=`
-    <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
-      <div class="savt" style="width:50px;height:50px;font-size:16px">${init2(s.name)}</div>
-      <div>${s.past?`<div style="margin-bottom:4px">${pastBadge(s)} <span style="font-size:11px;color:var(--text3)">Finished ${esc(fmtPast(s.past))}</span></div>`:''}
-        <div style="font-size:17px;font-weight:700;color:var(--white)">${esc(s.name)}</div>
-        <div style="font-size:12px;color:var(--text3);margin-top:3px">${esc(s.id)} · <span class="bge bgold">${s.classId?esc(clsName(s.classId)):'Grade '+esc(s.grade||'?')}</span> · <span class="bge ${s.group==='online'?'bb':s.group==='physical'?'bgr':'bp'}">${s.group||''}</span></div>
+  const body=document.getElementById('stu-view-body'), li=loginInfo[s.id], pays=payments.filter(p=>p.studentId===sid);
+  // re-drawn while open (a payment was removed): keep the list where it was
+  const open=document.getElementById('m-stu-view').classList.contains('open'), oldTop=open?(body.querySelector('.stv-pays')||{}).scrollTop||0:0;
+  const row=(l,v)=>`<div class="stv-row"><div class="stv-l">${l}</div><div class="stv-v">${v}</div></div>`;
+  body.innerHTML=`
+    <div class="stv-side">
+      <div class="stv-head">
+        <div class="savt stv-av">${init2(s.name)}</div>
+        <div style="min-width:0">
+          <div class="stv-name">${esc(s.name)}</div>
+          <div class="stv-tags"><span>${esc(s.id)}</span><span class="bge bgold">${s.classId?esc(clsName(s.classId)):'Grade '+esc(s.grade||'?')}</span><span class="bge ${s.group==='online'?'bb':s.group==='physical'?'bgr':'bp'}">${s.group||''}</span></div>
+          ${s.past?`<div style="margin-top:6px">${pastBadge(s)} <span style="font-size:11px;color:var(--text3)">Finished ${esc(fmtPast(s.past))}</span></div>`:''}
+        </div>
       </div>
+      <div class="stv-att"><div class="prw"><div class="prb pr-g" style="width:${Math.round(att/LESSONS.length*100)}%"></div></div>
+        <div class="stv-sub">${att} / ${LESSONS.length} sessions attended</div></div>
+      <div class="stv-rows">
+        ${row('Total paid',`<b style="color:${paid>=fee&&fee>0?'var(--green)':paid>0?'var(--amber)':'var(--red)'}">${paid.toLocaleString()}${fee>0?' / '+fee.toLocaleString():''} EGP</b>`)}
+        ${row('SAT date',`<span style="color:var(--gold)">${esc(satL)}</span>`)}
+        ${row('Phone',esc(s.phone)||'—')}
+        ${row('Parent',`${esc([s.parentName,s.parentPhone].filter(Boolean).join(' · '))||'—'}${s.parentPhone?` <a href="tel:${esc(s.parentPhone)}" title="Call">📞</a> <a href="https://wa.me/${waNumber(s.parentPhone)}" target="_blank" rel="noopener" title="WhatsApp">💬</a>`:''}`)}
+        ${row('Portal login',`${actBadge(s.id)}${li&&li.last?`<div class="stv-sub">${li.count} login${li.count!==1?'s':''} · last login ${ago(li.last)}</div>`:''}`)}
+        ${row('Password','<span class="stv-sub">Hidden · use Edit to set a new one</span>')}
+      </div>
+      ${s.notes?`<div class="stv-notes">${esc(s.notes)}</div>`:''}
     </div>
-    <div class="fg2" style="margin-bottom:14px">
-      <div><div style="font-size:11px;color:var(--text3)">Phone</div><div style="font-size:13px;margin-top:3px">${esc(s.phone)||'—'}</div>
-        <div style="font-size:11px;color:var(--text3);margin-top:8px">Parent</div><div style="font-size:13px;margin-top:3px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${esc([s.parentName,s.parentPhone].filter(Boolean).join(' · '))||'—'}
-          ${s.parentPhone?`<a href="tel:${esc(s.parentPhone)}" title="Call" style="color:var(--accent);text-decoration:none">📞</a><a href="https://wa.me/${waNumber(s.parentPhone)}" target="_blank" rel="noopener" title="WhatsApp" style="color:var(--accent);text-decoration:none">💬</a>`:''}</div></div>
-      <div><div style="font-size:11px;color:var(--text3)">Portal login</div><div style="margin-top:4px">${actBadge(s.id)}${loginInfo[s.id]&&loginInfo[s.id].last?`<div style="font-size:11px;color:var(--text3);margin-top:3px">${loginInfo[s.id].count} login${loginInfo[s.id].count!==1?'s':''} · last login ${ago(loginInfo[s.id].last)}</div>`:''}</div></div>
-    </div>
-    <div class="fg2" style="margin-bottom:14px">
-      <div><div style="font-size:11px;color:var(--text3)">Portal password</div><div style="font-size:12px;margin-top:3px;color:var(--text3)">Hidden for security · use Edit to set a new one</div></div>
-    </div>
-    <div class="fg2" style="margin-bottom:14px">
-      <div><div style="font-size:11px;color:var(--text3)">SAT date</div><div style="font-size:13px;margin-top:3px;color:var(--gold)">${esc(satL)}</div></div>
-      <div><div style="font-size:11px;color:var(--text3)">Payment</div>
-        <div style="font-size:13px;margin-top:3px;font-weight:600;color:${paid>=fee&&fee>0?'var(--green)':paid>0?'var(--amber)':'var(--red)'}">
-          ${paid.toLocaleString()} / ${fee.toLocaleString()} EGP</div></div>
-    </div>
-    <div class="prw" style="margin-bottom:6px"><div class="prb pr-g" style="width:${Math.round(att/LESSONS.length*100)}%"></div></div>
-    <div style="font-size:11px;color:var(--text3);margin-bottom:12px">${att} / ${LESSONS.length} sessions attended</div>
-    ${s.notes?`<div style="font-size:12px;color:var(--text2);background:var(--card2);padding:10px 12px;border-radius:var(--r);margin-bottom:12px">${esc(s.notes)}</div>`:''}
-    <div>
-      <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:8px">Payment history</div>
-      ${payments.filter(p=>p.studentId===sid).length?
-        `<table class="tbl"><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Lesson</th><th>Note</th><th></th></tr></thead><tbody>
-        ${payments.filter(p=>p.studentId===sid).map(p=>`<tr>
-          <td>${p.date||'—'}</td>
-          <td style="color:var(--green);font-weight:600">${(+p.amount||0).toLocaleString()} EGP</td>
+    <div class="stv-main">
+      <div class="stv-h">Payment history${pays.length?` <span>(${pays.length})</span>`:''}</div>
+      ${pays.length?
+        `<div class="stv-pays"><table class="tbl"><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Lesson</th><th>Note</th><th></th></tr></thead><tbody>
+        ${pays.map(p=>`<tr>
+          <td style="white-space:nowrap">${p.date||'—'}</td>
+          <td style="color:var(--green);font-weight:600;white-space:nowrap">${(+p.amount||0).toLocaleString()} EGP</td>
           <td>${esc(p.method||'—')}</td><td>${payLessonSel(p)}</td><td>${esc(p.note)}</td>
           <td><button class="btn bxs bd" onclick="delPay('${p.id}','${sid}')">Del</button></td>
-        </tr>`).join('')}</tbody></table>`:
-        '<div style="font-size:12px;color:var(--text3)">No payments recorded</div>'}
+        </tr>`).join('')}</tbody></table></div>`:
+        '<div class="stv-pays stv-none">No payments recorded</div>'}
+      ${reportPanel(s)}
     </div>`;
-  document.getElementById('stu-view-body').insertAdjacentHTML('beforeend',reportPanel(s));
+  if(oldTop) body.querySelector('.stv-pays').scrollTop=oldTop;
   document.getElementById('del-stu').onclick=()=>deleteStu(sid);
   document.getElementById('edit-stu').onclick=()=>editStuOpen(sid);
   const pb=document.getElementById('past-stu'); pb.textContent=s.past?'Bring back':'Mark as finished'; pb.onclick=()=>togPast(sid);
