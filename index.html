@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&family=Yellowtail&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/css/app.css?v=9">
+<link rel="stylesheet" href="/css/app.css?v=10">
 <link rel="stylesheet" href="/css/theme.css?v=1">
 <!-- Supabase JS v2 -->
 <link rel="preconnect" href="https://esgebnchiaqwmdbpdrdj.supabase.co" crossorigin>
@@ -274,7 +274,7 @@
         <button class="btn bsm" onclick="document.getElementById('imp-box').style.display='none'">Close</button></div>
       <div id="imp-prev"></div>
     </div>
-    <div style="font-size:11px;color:var(--text3);margin-bottom:8px">Homework mark out of <b id="sr-max">10</b> (change it in Curriculum → lesson → Homework max score)</div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:8px">Homework mark out of <b id="sr-max">10</b> (taken from the lesson's Google Form)</div>
     <div class="card" style="padding:4px 14px" id="sr-list"></div>
     </div>
   </div>
@@ -514,6 +514,7 @@
   <div id="stu-view-body"></div>
   <div class="mfoot">
     <button class="btn bd bsm" id="del-stu">Delete</button>
+    <button class="btn bsm" id="past-stu">Mark as finished</button>
     <button class="btn bsm" id="edit-stu">Edit</button>
     <button class="btn bsm" onclick="openAttModal()">Attendance</button>
     <button class="btn bsm" onclick="openPayModal(curStuId)">+ Payment</button>
@@ -761,14 +762,14 @@
 <nav class="bnav" id="bnav"></nav>
 <div class="toast" id="toast-el"></div>
 
-<script src="/js/core.js?v=7"></script>
-<script src="/js/layout.js?v=7"></script>
-<script src="/js/teacher.js?v=7"></script>
+<script src="/js/core.js?v=8"></script>
+<script src="/js/layout.js?v=8"></script>
+<script src="/js/teacher.js?v=8"></script>
 <script src="/js/settings.js?v=1"></script>
 <script src="/js/classes.js?v=4"></script>
-<script src="/js/student.js?v=3"></script>
+<script src="/js/student.js?v=4"></script>
 <script src="/js/course.js?v=3"></script>
-<script src="/js/i18n-student.js?v=3"></script>
+<script src="/js/i18n-student.js?v=4"></script>
 <script src="/js/news.js?v=1"></script>
 <script src="/js/theme.js?v=1"></script>
 </body>
