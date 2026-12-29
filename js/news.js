@@ -9,6 +9,12 @@ let announcements=[];
 const NEWS_MAX=3;               // at most 3 news items show at once
 let _nwTab=null, _nwEdit=null;  // current tab, id being edited (teacher)
 
+// Arabic for the box's labels on student pages (js/i18n-student.js translates the screen live)
+if(typeof STU_AR==='object'){
+  Object.assign(STU_AR,{'✉️ Messages':'✉️ رسائل','📢 SAT News':'📢 أخبار السات','📌 Pinned':'📌 مثبتة','Important':'مهم','Deadline':'موعد','Read more':'اقرأ المزيد','Today':'اليوم','Yesterday':'أمس','From your teacher':'رسائل المدرس'});
+  if(Array.isArray(STU_AR_RX))STU_AR_RX.unshift([/^From Mr\. (.+)$/,()=>'رسائل المدرس'],[/^Until (.+)$/,m=>'حتى '+m[1]]);
+}
+
 function _nwToday(){try{return new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});}catch(e){return new Date().toISOString().slice(0,10);}}
 function _nwLive(a){return !a.until||a.until>=_nwToday();}
 function _nwSort(a,b){return (b.pin?1:0)-(a.pin?1:0)||(b.imp?1:0)-(a.imp?1:0)||String(b.at||'').localeCompare(String(a.at||''));}
