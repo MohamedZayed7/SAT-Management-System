@@ -487,8 +487,10 @@ html[data-theme=light] .thk{transform:translateX(0)}
 html[data-theme=light] .ths{opacity:1;transform:rotate(0) scale(1)}html[data-theme=light] .thm{opacity:0;transform:rotate(90deg) scale(.5)}
 .lth{position:fixed;top:18px;right:20px;z-index:20}
 .throw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;font-size:12px;color:var(--text2)}
-html.th-anim,html.th-anim *{transition:background-color .45s ease,color .45s ease,border-color .45s ease,fill .45s ease,stroke .45s ease!important}
-html.th-anim .thk,html.th-anim .thk svg{transition:transform .45s cubic-bezier(.65,0,.35,1),opacity .3s,background .35s!important}
+/* colours flip at once; the browser fades one picture of the page (view transition) instead of animating every element */
+html.th-anim,html.th-anim *,html.th-anim *::before,html.th-anim *::after{transition:none!important}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}
+html.th-anim .thk,html.th-anim .thk svg{transition:transform .45s cubic-bezier(.65,0,.35,1),opacity .3s!important}
 @media(prefers-reduced-motion:reduce){.thk,.thk svg{transition:none}html.th-anim,html.th-anim *{transition:none!important}}
 
 /* ═══ language switch + parent page ═══ */
