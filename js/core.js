@@ -485,6 +485,7 @@ function launchApp(){
   if(CR==='teacher'||CR==='assistant') loadSettings();
 const faqBtn=document.getElementById('faq-add-btn');if(faqBtn)faqBtn.style.display=(CR==='teacher'||CR==='assistant')?'':'none';
   document.body.dataset.role=CR||''; applyBrand(); buildBnav(); renderDashboard(); updateSbProg(); updateDots(); animateIn(); stuLangApply();
+  if(CR!=='student')setTimeout(()=>syncFormPoints(),2500); // homework max scores follow the Google Forms
 }
 
 function logout(){

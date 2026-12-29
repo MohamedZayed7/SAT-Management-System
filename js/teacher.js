@@ -4,6 +4,7 @@ let openL=null, CF='all';
 function filt(f,el){CF=f;document.querySelectorAll('#cf .ftab').forEach(x=>x.classList.remove('active'));el.classList.add('active');renderCurriculum();}
 
 function renderCurriculum(){
+  syncFormPoints();
   const vl=visibleLessons(); const d=doneCount();
   document.getElementById('cp-txt').innerHTML=(CR==='student'&&clsName(myClassId())?esc(clsName(myClassId()))+' · ':'')+'<b style="color:var(--accent)">'+d+'</b>/'+vl.length+' done';
   document.getElementById('curr-title').textContent='Curriculum — '+vl.length+' Lessons';
@@ -52,11 +53,12 @@ function renderLB(n,ld){
             <option value="done" ${ld.status==='done'?'selected':''}>Done</option>
           </select></div>
         <div class="fg"><label class="fl">Homework max score</label>
-          <input type="number" min="1" value="${ld.hwMax||10}" onchange="slF(${n},'hwMax',this.value)"></div>
+          <input type="number" min="1" id="hwm-${n}" value="${ld.hwMax||10}" ${hwAuto(n)?'readonly':''} onchange="slF(${n},'hwMax',this.value)">
+          <div id="hwn-${n}" style="font-size:11px;color:var(--text3);margin-top:4px">${hwNote(n)}</div></div>
       </div>
       <div class="fg2" style="margin-bottom:10px">
         <div class="fg"><label class="fl">Google Form homework link</label>
-          <input type="url" value="${esc(ld.hwLink)}" placeholder="https://forms.gle/..." onchange="slF(${n},'hwLink',this.value)"></div>
+          <input type="url" value="${esc(ld.hwLink)}" placeholder="https://forms.gle/..." onchange="slF(${n},'hwLink',this.value.trim());syncFormPoints(${n})"></div>
         ${myClassId()?`<div class="fg"><label class="fl">Saved recording link, only for ${esc(clsName(myClassId())||'this group')} <span style="font-size:11px;color:var(--text3)">(Zoom recordings are added automatically)</span></label>
           <input type="url" value="${esc(grpRec(n).url||'')}" placeholder="https://drive.google.com/..." onchange="setGrpRec(${n},'url',this.value)">
           <input type="text" value="${esc(grpRec(n).pass||'')}" placeholder="Passcode (optional)" style="margin-top:6px" onchange="setGrpRec(${n},'pass',this.value)"></div>`:''}
@@ -177,6 +179,41 @@ function cycStat(e,n){
 function slF(n,f,v){
   if(!lessonData[n]) lessonData[n]={status:'pending',hwLink:'',hwMax:10,bookContent:'',sessNotes:'',recLink:''};
   lessonData[n][f]=v; sv('lessonData',lessonData); updateSbProg(); toast2('Saved');
+}
+
+// ── Homework max score = the points on the lesson's Google Form (read by /api/form-points) ──
+const FORM_PTS={}; let _fpAt=0; // link → {points} or {points:null,why}
+const FP_WHY={no_points:'This form has no points on its questions, so type the max score here.',pages:'This form has more than one page, so type the max score here.',
+  private:'This form is private or closed, so type the max score here.',not_a_form:'This is not a Google Form link, so type the max score here.'};
+function hwForm(n){return FORM_PTS[(lessonData[n]||{}).hwLink]||null;}
+// a saved mark higher than the form's points (for example, the form was swapped): never shrink the max under it
+function hwTooHigh(n,pts){return sessions.some(s=>+s.lessonNum===+n&&Object.values(sessRecords[s.id]||{}).some(r=>r&&!r.max&&r.hw!=null&&r.hw!==''&&+r.hw>pts));}
+function hwAuto(n){const f=hwForm(n);return !!(f&&f.points&&+gl(n).hwMax===f.points);}
+function hwNote(n){
+  if(!gl(n).hwLink)return 'Fills in by itself once you add the Google Form link.';
+  const f=hwForm(n); if(!f)return 'Checking the Google Form…';
+  if(!f.points)return FP_WHY[f.why]||'Could not read the Google Form right now. You can type the max score here.';
+  return hwAuto(n)?'✓ Automatic: the Google Form has '+f.points+' points':'The form has '+f.points+' points, but a saved mark is higher. Check that mark or type the max score here.';
+}
+function hwPaint(n){const i=document.getElementById('hwm-'+n),h=document.getElementById('hwn-'+n);
+  if(i&&document.activeElement!==i){i.value=gl(n).hwMax||10;i.readOnly=hwAuto(n);} if(h)h.textContent=hwNote(n);}
+// Checks every homework form (or just lesson `only`), at most once every 10 minutes
+async function syncFormPoints(only){
+  if(CR!=='teacher'&&CR!=='assistant')return;
+  if(!only){if(Date.now()-_fpAt<600000)return;_fpAt=Date.now();}
+  const ns=(only?[only]:Object.keys(lessonData)).filter(n=>(lessonData[n]||{}).hwLink), links=[...new Set(ns.map(n=>lessonData[n].hwLink))];
+  if(only)hwPaint(only);
+  if(!links.length)return;
+  let got={};
+  try{const r=await fetch('/api/form-points?u='+encodeURIComponent(links.join(' '))); if(!r.ok)throw 0; got=await r.json();}
+  catch(e){if(!only)_fpAt=0;}
+  if(CR!=='teacher'&&CR!=='assistant')return; // signed out while waiting
+  links.forEach(l=>{const g=got[l]; if(g&&g.points||!FORM_PTS[l]||!FORM_PTS[l].points)FORM_PTS[l]=g||{points:null,why:'busy'};});
+  const ch=[];
+  Object.keys(lessonData).forEach(n=>{const f=hwForm(n); if(f&&f.points&&+lessonData[n].hwMax!==f.points&&!hwTooHigh(n,f.points)){lessonData[n].hwMax=f.points;ch.push(+n);}});
+  if(ch.length){sv('lessonData',lessonData);toast2('Homework max score updated from Google Forms: lesson'+(ch.length>1?'s ':' ')+ch.join(', '));
+    if(_curPage()==='attendance'&&!document.querySelector('#sr-list :focus'))renderAttendance();}
+  LESSONS.forEach(l=>hwPaint(l.n));
 }
 
 // ═══════════════════════════════════════════════════
