@@ -613,6 +613,50 @@ body.stu-ar #toast-el{font-family:'Noto Kufi Arabic',Tahoma,sans-serif}
 .spast .savt{filter:grayscale(1)}
 .scard.spast:hover .savt,.scard.spast:hover .sname{opacity:1}
 
+/* ── Site search: bar in every banner + pop-up. Animations use transform/opacity only, so phones stay smooth ── */
+.gs-bar{position:relative;display:block;width:min(560px,100%);height:50px;margin:14px auto 0;padding:0;border:0;border-radius:27px;background:color-mix(in srgb,var(--accent) 30%,#222);overflow:hidden;cursor:pointer;font:inherit;isolation:isolate;transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
+.gs-bar::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:640px;height:640px;margin:-320px;background:conic-gradient(transparent 0 58%,var(--accent) 78%,#fff3cf 84%,transparent 86%);animation:gsspin 5s linear infinite}
+@keyframes gsspin{to{transform:rotate(1turn)}}
+.gs-bar:hover{transform:scale(1.025)}.gs-bar:active{transform:scale(.97)}
+.gs-bar:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.gs-in{position:absolute;inset:1.5px;border-radius:26px;background:#141414;color:#b5b5b5;display:flex;align-items:center;gap:12px;padding:0 18px;font-size:15px}
+.gs-ic{width:19px;height:19px;flex:none;color:var(--accent);transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
+.gs-bar:hover .gs-ic{transform:rotate(-14deg) scale(1.15)}
+.gs-ph{flex:1;display:flex;gap:.35em;text-align:start}
+.gs-roll{height:1.5em;line-height:1.5em;overflow:hidden;color:#fff}
+.gs-roll>span{display:block;animation:gsroll 10s cubic-bezier(.7,0,.2,1) infinite}
+.gs-roll i{display:block;font-style:normal;height:1.5em}
+.gs-ph{line-height:1.5em}
+@keyframes gsroll{0%,20%{transform:translateY(0)}25%,45%{transform:translateY(-20%)}50%,70%{transform:translateY(-40%)}75%,95%{transform:translateY(-60%)}100%{transform:translateY(-80%)}}
+.gs-bar kbd{font:inherit;font-size:11px;color:#a5a5a5;border:1px solid #3a3a3a;border-radius:4px;padding:2px 7px}
+.sb-brand .gs-bar{display:none}
+#gs-ov{position:fixed;inset:0;z-index:200;display:none;background:rgba(0,0,0,.72);padding:9vh 16px 16px}
+#gs-ov.open{display:block;animation:gsfade .2s both}
+@keyframes gsfade{from{opacity:0}}
+.gs-box{width:min(640px,100%);max-height:calc(var(--gsh,100vh) - 9vh - 24px);margin:0 auto;display:flex;flex-direction:column;background:var(--card);border:1px solid color-mix(in srgb,var(--accent) 55%,var(--border2));border-radius:14px;overflow:hidden;box-shadow:0 24px 70px -18px rgba(0,0,0,.7),0 0 60px -22px var(--accent);transform-origin:50% 0}
+.gs-top{display:flex;align-items:center;gap:12px;padding:0 6px 0 18px;height:58px;flex:none;border-bottom:1px solid var(--border)}
+.gs-top input[type=text]{flex:1;min-width:0;height:56px;padding:0;border:0;background:none;font-size:17px;outline:none;box-shadow:none}
+#gs-x{height:44px;padding:0 12px;border:0;background:none;color:var(--text2);font:inherit;font-size:13px;cursor:pointer}
+#gs-opt:not([hidden]){display:flex;align-items:center;gap:8px;padding:10px 18px 0;font-size:12px;color:var(--text2);flex:none}
+#gs-opt select{width:auto;flex:0 1 auto;min-width:0;padding:7px 10px;font-size:13px}
+#gs-out{overflow-y:auto;overscroll-behavior:contain;padding:6px 8px 10px;min-height:0}
+.gs-h{font-size:12px;font-weight:600;color:var(--text2);padding:12px 10px 5px}
+.gs-r{display:flex;align-items:center;gap:12px;min-height:52px;padding:7px 10px;border-radius:9px;cursor:pointer;color:var(--text)}
+.gs-r.on{background:color-mix(in srgb,var(--accent) 17%,transparent)}
+.gs-new{animation:gsin .32s cubic-bezier(.2,1.2,.4,1) var(--d) both}
+@keyframes gsin{from{opacity:0;transform:translateY(12px)}}
+.gs-av{width:36px;height:36px;flex:none;border-radius:50%;background:var(--card3);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text)}
+.gs-av svg{width:17px;height:17px}.gs-av i{width:14px;height:14px;border-radius:50%}
+.gs-tx{flex:1;min-width:0}.gs-t{display:block;font-size:14px;font-weight:600}
+.gs-s{display:block;font-size:12px;color:var(--text2);margin-top:2px}
+.gs-s i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:5px}
+.gs-t mark{background:color-mix(in srgb,var(--accent) 38%,transparent);color:inherit;border-radius:2px}
+.gs-dl{flex:none;min-height:36px}
+.gs-home .gs-sec{display:grid;grid-template-columns:1fr 1fr}
+@media(max-width:768px){
+  .gs-bar kbd{display:none}.sb-brand .gs-bar{display:block;height:46px;margin-top:14px}.sb-brand .gs-in{padding:0 14px;font-size:14px;gap:9px}
+  #gs-ov{padding:max(10px,env(safe-area-inset-top)) 10px 10px}.gs-box{max-height:calc(var(--gsh,100dvh) - 24px)}
+
 /* Student window: details on the left, payments + report on the right (one column on phones) */
 .modal.stv{max-width:1120px}
 .stv-head{display:flex;align-items:center;gap:14px}

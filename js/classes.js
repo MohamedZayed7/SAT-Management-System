@@ -414,15 +414,16 @@ async function reportPdf(R,lang,mode){
 }
 // teacher panel state
 const RP={lang:'en',days:28};
+const RP_PERIODS=[[7,'Last week'],[14,'Last 2 weeks'],[28,'Last 4 weeks'],[60,'Last 2 months'],[120,'Last 4 months'],[365,'Whole year']];
 function rpRange(){const to=new Date();const from=new Date(Date.now()-RP.days*86400000);return {from:ymd(from),to:ymd(to)};}
-async function fetchReport(sid){const {from,to}=rpRange();const note=(document.getElementById('rp-note')||{}).value||'';
+async function fetchReport(sid,noNote){const {from,to}=rpRange();const note=noNote?'':(document.getElementById('rp-note')||{}).value||'';
   const {data,error}=await rpc('report_for',{p_token:TOKEN,p_sid:sid,p_from:from,p_to:to,p_note:note||null});
   if(error||!data){toast2('Could not prepare the report. Try again.');return null;}return data;}
 function reportPanel(s){
   return `<div class="card cp" style="margin-top:14px">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px"><div class="st">Parent report</div>
       <div class="seg" style="width:180px"><span class="${RP.lang==='en'?'on':''}" onclick="RP.lang='en';this.parentElement.querySelectorAll('span').forEach(x=>x.classList.remove('on'));this.classList.add('on')">English</span><span class="${RP.lang==='ar'?'on':''}" onclick="RP.lang='ar';this.parentElement.querySelectorAll('span').forEach(x=>x.classList.remove('on'));this.classList.add('on')">العربية</span></div></div>
-    <div class="fg2"><div class="fg"><label class="fl">Period</label><select onchange="RP.days=+this.value">${[[7,'Last week'],[14,'Last 2 weeks'],[28,'Last 4 weeks'],[60,'Last 2 months'],[120,'Last 4 months'],[365,'Whole year']].map(([d,l])=>`<option value="${d}" ${RP.days===d?'selected':''}>${l}</option>`).join('')}</select></div>
+    <div class="fg2"><div class="fg"><label class="fl">Period</label><select onchange="RP.days=+this.value">${RP_PERIODS.map(([d,l])=>`<option value="${d}" ${RP.days===d?'selected':''}>${l}</option>`).join('')}</select></div>
       <div class="fg"><label class="fl">Teacher's note (optional)</label><input type="text" id="rp-note" placeholder="Short comment for the parent"></div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn bsm" onclick="previewReport('${esc(s.id)}')">Preview</button>
@@ -439,6 +440,8 @@ async function previewReport(sid){const R=await fetchReport(sid);if(!R)return;
   document.getElementById('m-sc-body').innerHTML=`<div style="overflow:auto;max-height:70vh;background:#e9e6df;padding:10px;border-radius:8px"><div style="transform:scale(.62);transform-origin:top left;width:794px;height:${1123*.62}px">${reportHTML(R,RP.lang)}</div></div>`;
   document.getElementById('m-sc-foot').innerHTML=`<button class="btn bw" onclick="closeModal('m-screenshot')">Close</button>`;openModal('m-screenshot');}
 function downloadReport(sid,btn){_busy(btn,async()=>{const R=await fetchReport(sid);if(R){await reportPdf(R,RP.lang);toast2('PDF downloaded');}});}
+// from the search results: never picks up a note typed in another student's pop-up
+function quickReport(sid,btn){_busy(btn,async()=>{const R=await fetchReport(sid,true);if(R){await reportPdf(R,RP.lang);toast2('PDF downloaded');}});}
 function shareReport(sid,btn){_busy(btn,async()=>{const R=await fetchReport(sid);if(!R)return;const f=await reportPdf(R,RP.lang,'blob');
   if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:f.name});else{toast2('Sharing files is not supported here — use Download PDF');}});}
 function whatsappReport(sid,btn){_busy(btn,async()=>{
