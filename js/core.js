@@ -484,12 +484,13 @@ function launchApp(){
 
   if(CR==='teacher'||CR==='assistant') loadSettings();
 const faqBtn=document.getElementById('faq-add-btn');if(faqBtn)faqBtn.style.display=(CR==='teacher'||CR==='assistant')?'':'none';
-  document.body.dataset.role=CR||''; applyBrand(); buildBnav(); renderDashboard(); updateSbProg(); updateDots(); animateIn(); stuLangApply();
+  document.body.dataset.role=CR||''; applyBrand(); buildBnav(); if(window.buildSearch)buildSearch(); renderDashboard(); updateSbProg(); updateDots(); animateIn(); stuLangApply();
   if(CR!=='student')setTimeout(()=>syncFormPoints(),2500); // homework max scores follow the Google Forms
 }
 
 function logout(){
   if(TOKEN&&DB)DB.rpc('logout',{p_token:TOKEN}).then(()=>{},()=>{});
+  if(window.closeSearch)closeSearch();
   TOKEN=null; _lsSet('token',null); CU=null; CR=null;
   students=[];teachers=[];payments=[];payRequests=[];notifications=[];income={}; document.body.dataset.role=''; // clear data from memory
   document.getElementById('app').style.display='none';
