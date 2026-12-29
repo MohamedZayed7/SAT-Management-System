@@ -600,3 +600,13 @@ body.stu-ar #toast-el{font-family:'Noto Kufi Arabic',Tahoma,sans-serif}
 
 /* default group button (Curriculum) */
 #curr-def.on{color:var(--accent);border-color:var(--accent);background:transparent;cursor:default;opacity:1}
+
+/* Past students (finished the course) */
+.bpast{background:var(--card3);color:var(--text2);border:1px dashed var(--border3)}
+.ssec{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--text)}
+.ssec span{display:block;font-size:12px;font-weight:400;color:var(--text3);margin-top:2px}
+.spsec{margin-top:14px;padding-top:18px;border-top:1px solid var(--border2)}
+.scard.spast{background:repeating-linear-gradient(135deg,var(--card2) 0 10px,var(--card) 10px 20px)!important;border-style:dashed!important}
+.spast .savt,.spast .sname,.pastrow td,.pastrow .gn,.gdone{opacity:.62}
+.spast .savt{filter:grayscale(1)}
+.scard.spast:hover .savt,.scard.spast:hover .sname{opacity:1}

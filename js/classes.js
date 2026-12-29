@@ -76,12 +76,14 @@ function saveRepeat(){
 // ═══════════════════════════════════════════════════
 let selGroup='';
 function gMax(c){return +(c&&c.max)||rateCard().max||8;}
-function gMembers(id){return students.filter(s=>s.classId===id);}
+function gMembers(id){return students.filter(s=>s.classId===id&&!s.past);}   // enrolled now
+function gPast(id){return students.filter(s=>s.classId===id&&s.past);}        // finished the course
+function gPriceSize(id){return Math.max(1,students.filter(s=>s.classId===id).length);} // past students still count here, same as _group_rate on the server, so nobody's price moves when a classmate finishes
 function gType(c){return (c&&c.type)||'trial';}
 function gPriceLabel(c){
   if(!c)return ''; if(c.priceMode==='fixed'&&+c.price)return (+c.price).toLocaleString()+' EGP / session (fixed)';
   if(c.priceMode==='host')return 'Same as the group they join';
-  const n=Math.max(1,gMembers(c.id).length); return rateFor(n)+' EGP / session (rate card, '+n+' student'+(n!==1?'s':'')+')';
+  const n=gPriceSize(c.id); return rateFor(n)+' EGP / session (rate card, '+n+' student'+(n!==1?'s':'')+')';
 }
 function gSchedule(id){
   const now=new Date(); now.setHours(0,0,0,0);
@@ -93,8 +95,8 @@ function nextGroupName(name){const m=name.match(/^(.*\s)([A-Y])$/);if(m)return m
 function renderGroups(){
   const el=document.getElementById('groups-content'); if(!el)return;
   if(!selGroup||!clsById(selGroup))selGroup=defClassId();
-  const cards=classes.map(c=>{const n=gMembers(c.id).length,mx=gMax(c),tmp=gType(c)==='temporary';
-    return `<div class="card cp gcard ${selGroup===c.id?'gsel':''}" style="--gc:${gColour(c.id)}" onclick="selGroup='${c.id}';renderGroups()">
+  const cards=classes.map(c=>{const n=gMembers(c.id).length,pn=gPast(c.id).length,mx=gMax(c),tmp=gType(c)==='temporary';
+    return `<div class="card cp gcard ${selGroup===c.id?'gsel':''}${pn&&!n?' gdone':''}" style="--gc:${gColour(c.id)}" onclick="selGroup='${c.id}';renderGroups()">
       <span class="gtype ${tmp?'tmp':''}">${tmp?'Temporary':'Trial group'}</span>
       <div style="font-weight:600;font-size:14px;margin-top:6px">${esc(c.name)}</div>
       <div style="font-size:11px;color:var(--text3);margin-top:2px">${c.satDate?esc(satName(c.satDate)):'No SAT date'} · G${esc(c.grade||'?')}</div>
@@ -102,15 +104,16 @@ function renderGroups(){
       ${tmp?`<div style="font-size:12px;margin-top:10px">${n} student${n!==1?'s':''}</div>`:
       `<div class="seats">${Array.from({length:mx},(_,k)=>`<span class="${k<n?'f':''}"></span>`).join('')}</div>
       <div style="font-size:11px;color:var(--text3)">${n} / ${mx} seats${n>=mx?' · <b style="color:var(--accent)">Full</b>':''}</div>`}
+      ${pn?`<div style="font-size:11px;color:var(--text3);margin-top:4px">${n?'+ ':'Finished · '}${pn} past student${pn!==1?'s':''}</div>`:''}
     </div>`;}).join('');
   const c=clsById(selGroup);
-  const det=!c?'<div class="empty">Create your first group</div>':(()=>{const mem=gMembers(c.id),tmp=gType(c)==='temporary';
+  const det=!c?'<div class="empty">Create your first group</div>':(()=>{const mem=gMembers(c.id),past=gPast(c.id),tmp=gType(c)==='temporary';
     const trials=classes.filter(x=>gType(x)!=='temporary');
     return `<div class="card cp" style="margin-top:4px">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
       <div class="st" style="font-size:15px">${esc(c.name)}</div>
       <div style="display:flex;gap:6px"><button class="btn bsm" onclick="openAddStudent('${c.id}')">+ Add student</button>
-      ${mem.length?'':`<button class="btn bsm bd" onclick="delClass('${c.id}');renderGroups()">Delete group</button>`}</div>
+      ${mem.length||past.length?'':`<button class="btn bsm bd" onclick="delClass('${c.id}');renderGroups()">Delete group</button>`}</div>
     </div>
     <div class="fg"><label class="fl">Group colour</label><div>${GROUP_COLOURS.map(col=>`<span class="gsw ${gColour(c.id).toLowerCase()===col?'on':''}" style="background:${col}" onclick="updClass('${c.id}','color','${col}');renderGroups()"></span>`).join('')}
       <label class="gsw" title="Custom colour" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);position:relative;overflow:hidden"><input type="color" value="${esc(gColour(c.id))}" onchange="updClass('${c.id}','color',this.value);renderGroups()" style="opacity:0;position:absolute;inset:0;cursor:pointer"></label></div></div>
@@ -139,7 +142,9 @@ function renderGroups(){
         ${tmp?`<td>${s.hostClassId?esc(clsName(s.hostClassId)):'Own sessions'}</td><td>${(s.allowedLessons||[]).length?esc(fmtLessons(s.allowedLessons)):'All'}</td>`:''}
         <td>${+s.price?(+s.price)+' EGP (custom)':'Group price'}</td>
         <td><select style="width:auto" onchange="moveStudent('${s.id}',this.value)"><option value="">—</option>${classes.filter(x=>x.id!==c.id).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></td></tr>`).join('')}
-    </tbody></table>`:'<div class="empty" style="padding:16px">No students yet</div>'}
+    </tbody></table>`:`<div class="empty" style="padding:16px">${past.length?'No enrolled students':'No students yet'}</div>`}
+    ${past.length?`<div class="st" style="margin:16px 0 8px">Past students (${past.length})</div>
+    ${past.map(s=>`<div class="grow pastrow" style="cursor:pointer" onclick="openStuView('${esc(s.id)}')"><span class="gn">${esc(s.name)}</span>${pastBadge(s)}</div>`).join('')}`:''}
   </div>`;})();
   el.innerHTML=`<div class="card cp" style="margin-bottom:14px"><div class="st" style="margin-bottom:10px">New group</div>
     <div class="fg3" style="align-items:end">
@@ -207,6 +212,7 @@ function gChip(id){if(!id)return '';const col=gColour(id);return `<span class="g
 let attSessId=null;
 function sessAudience(s){
   return students.filter(st=>{
+    if(st.past&&s.date>st.past)return false;   // finished before this session
     if((s.studentIds||[]).length)return s.studentIds.includes(st.id);
     if(st.classId&&s.classId===st.classId)return true;
     if(st.hostClassId&&s.classId===st.hostClassId){const al=(st.allowedLessons||[]).map(Number);return !al.length||al.includes(+s.lessonNum||0);}
@@ -218,7 +224,7 @@ function _attStart(x){return sessStart(x);}
 function attSessList(){const now=Date.now();
   return sessions.filter(x=>x.date&&(!attGroup||x.classId===attGroup)&&sessAudience(x).length)
     .sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));}
-function attMissing(x){const r=sessRecords[x.id]||{};return sessAudience(x).filter(st=>!(r[st.id]&&r[st.id].a)).length;}
+function attMissing(x){const r=sessRecords[x.id]||{};return sessAudience(x).filter(st=>!st.past&&!(r[st.id]&&r[st.id].a)).length;}
 // sessions that ended (1 hour after start) in the last 3 weeks and still need marking
 function attPending(){const now=Date.now();return sessions.filter(x=>{const st=_attStart(x);return st&&+st+3600000<=now&&now-st<21*864e5&&sessAudience(x).length&&attMissing(x)>0;})
   .sort((a,b)=>_attStart(b)-_attStart(a));}
@@ -289,7 +295,7 @@ function attCopyHw(){const x=sessions.find(y=>y.id===attSessId); const u=x&&(les
   const ok=()=>toast2('Homework link copied');
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(u).then(ok,()=>prompt('Copy the homework link:',u));else prompt('Copy the homework link:',u);}
 function srRow(st,r,mx,other){const a=r.a||(st.attendance&&st.attendance[(sessions.find(y=>y.id===attSessId)||{}).lessonNum]?'P':'');
-  return `<div class="sr-row" data-sid="${esc(st.id)}"><div style="flex:1;min-width:0;font-weight:500">${esc(st.name.split(' ').slice(0,2).join(' '))} <span style="font-size:11px;color:var(--text3)">${esc(st.id)}</span>${other?' <span style="font-size:11px;color:var(--amber)">(other group)</span>':''}${r.auto?'<span class="sr-auto">Paid · marked automatically</span>':''}</div>
+  return `<div class="sr-row" data-sid="${esc(st.id)}"><div style="flex:1;min-width:0;font-weight:500">${esc(st.name.split(' ').slice(0,2).join(' '))} <span style="font-size:11px;color:var(--text3)">${esc(st.id)}</span>${st.past?' '+pastBadge(st):other?' <span style="font-size:11px;color:var(--amber)">(other group)</span>':''}${r.auto?'<span class="sr-auto">Paid · marked automatically</span>':''}</div>
     <div class="seg seg3"><span data-v="P" class="${a==='P'?'on':''}" onclick="srSet(this,'P')">Present</span><span data-v="L" class="${a==='L'?'on':''}" onclick="srSet(this,'L')">Late</span><span data-v="A" class="${a==='A'?'on':''}" onclick="srSet(this,'A')">Absent</span></div>
     <input type="number" min="0" max="${+r.max||mx}" step="0.5" class="sr-hw" value="${esc(r.hw??'')}" ${r.max?`data-max="${+r.max}"`:''} placeholder="HW" onchange="attSave()"></div>`;}
 function attCount(){const rows=[...document.querySelectorAll('#sr-list .sr-row')];const m=rows.filter(r=>r.querySelector('.seg .on')).length;
