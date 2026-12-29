@@ -118,6 +118,7 @@ function sv(k,v){
   if(CR==='student'||!TOKEN) return;
   _pendSave[k]=JSON.parse(JSON.stringify(v)); _lastSave[k]=Date.now();
   clearTimeout(_saveT[k]); _saveT[k]=setTimeout(()=>_flushSave(k),450);
+  if(k==='payments'||k==='sessions')setTimeout(autoAttend,0);
 }
 function _flushSave(k){
   if(!(k in _pendSave))return; const val=_pendSave[k]; delete _pendSave[k]; _lastSave[k]=Date.now();
@@ -184,6 +185,7 @@ async function loadAllFromDB(){
   classes=m.classes||[]; classProgress=m.classProgress||{}; lessonGrants=m.lessonGrants||{}; myRate=m.myRate||null; income=(m.income&&typeof m.income==='object')?m.income:{};
   announcements=Array.isArray(m.announcements)?m.announcements:[];
   await Promise.all([loadBB(),loadActivity()]);
+  try{autoAttend(true);}catch(e){console.warn('auto attendance',e);}
   // keep CU pointing at the fresh record
   if(CU){const fresh=(CR==='student'?students:teachers).find(x=>x.id===CU.id);if(fresh)CU=fresh;}
   return true;
