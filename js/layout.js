@@ -88,6 +88,13 @@ function payStatusBadge(sid){
 
 function getAttCount(sid){const s=students.find(x=>x.id===sid);return s?.attendance?Object.values(s.attendance).filter(Boolean).length:0;}
 
+// ── Past students (finished the course) ──
+// students[].past = the date they were marked finished. They keep their group, payments, attendance and login,
+// but are left out of enrolled counts, seats, attendance reminders and pick lists.
+function enrolled(){return students.filter(s=>!s.past);}
+function pastStudents(){return students.filter(s=>s.past);}
+function pastBadge(s){return s&&s.past?'<span class="bge bpast">Past student</span>':'';}
+
 function satLabel(s){return SAT_DATES.find(x=>x.d===s?.satDate)?.l||(s?.satDate==='custom'?s?.satCustom:'');}
 
 // ═══════════════════════════════════════════════════
@@ -108,7 +115,7 @@ function renderDashboard(){
       const pending=payRequests.filter(r=>r.status==='pending').length+bbResults.filter(r=>r.status==='pending').length;
       const unread=notifications.filter(n=>!n.read).length;
       document.getElementById('dash-stats-row').innerHTML=`<div class="stats4">
-        <div class="stat"><div class="sv">${students.length}</div><div class="sl">Students enrolled</div></div>
+        <div class="stat"><div class="sv">${enrolled().length}</div><div class="sl">Students enrolled</div>${pastStudents().length?`<div class="sn">+ ${pastStudents().length} past student${pastStudents().length!==1?'s':''}</div>`:''}</div>
         <div class="stat"><div class="sv">${d}<span style="font-size:14px;color:var(--text3)">/${t}</span></div><div class="sl">Lessons done${clsName(myClassId())?' — '+esc(clsName(myClassId())):''}</div>
           <div class="prw" style="margin-top:8px"><div class="prb pr-w" style="width:${Math.round(d/t*100)}%"></div></div></div>
         <div class="stat has-eye" style="cursor:pointer" onclick="navTo('payments-admin')">${balEye()}
@@ -124,7 +131,7 @@ function renderDashboard(){
       // ASSISTANT: no revenue, no payments
       const unread=notifications.filter(n=>!n.read).length;
       document.getElementById('dash-stats-row').innerHTML=`<div class="stats3">
-        <div class="stat"><div class="sv">${students.length}</div><div class="sl">Students enrolled</div></div>
+        <div class="stat"><div class="sv">${enrolled().length}</div><div class="sl">Students enrolled</div>${pastStudents().length?`<div class="sn">+ ${pastStudents().length} past student${pastStudents().length!==1?'s':''}</div>`:''}</div>
         <div class="stat"><div class="sv">${d}<span style="font-size:14px;color:var(--text3)">/${t}</span></div><div class="sl">Lessons done${clsName(myClassId())?' — '+esc(clsName(myClassId())):''}</div>
           <div class="prw" style="margin-top:8px"><div class="prb pr-w" style="width:${Math.round(d/t*100)}%"></div></div></div>
         <div class="stat"><div class="sv" style="color:${unread?'var(--red)':'var(--white)'}">${unread}</div>
@@ -133,14 +140,14 @@ function renderDashboard(){
     }
 
     const recDone=LESSONS.filter(l=>lessonStatus(l.n)==='done').slice(-4).reverse();
-    const grpHtml=classes.length?`<div class="st" style="margin-bottom:10px">Groups</div>`+classes.map(c=>{const dc=doneCount(c.id);const n=students.filter(x=>x.classId===c.id).length;
-      return`<div class="card cp" style="margin-bottom:8px;border-left:3px solid ${gColour(c.id)}"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><span style="font-weight:600">${esc(c.name)}</span><span style="color:var(--text3)">${n} student${n!==1?'s':''}${c.satDate?' · '+esc((SAT_DATES.find(x=>x.d===c.satDate)||{}).l||c.satDate):''}</span></div>
+    const grpHtml=classes.length?`<div class="st" style="margin-bottom:10px">Groups</div>`+classes.map(c=>{const dc=doneCount(c.id);const n=gMembers(c.id).length,pn=gPast(c.id).length;
+      return`<div class="card cp${pn&&!n?' gdone':''}" style="margin-bottom:8px;border-left:3px solid ${gColour(c.id)}"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><span style="font-weight:600">${esc(c.name)}</span><span style="color:var(--text3)">${pn&&!n?`Finished · ${pn} past student${pn!==1?'s':''}`:`${n} student${n!==1?'s':''}`}${c.satDate?' · '+esc((SAT_DATES.find(x=>x.d===c.satDate)||{}).l||c.satDate):''}</span></div>
         <div class="prw" style="margin-top:8px"><div class="prb" style="background:${gColour(c.id)};width:${Math.round(dc/(LESSONS.length||1)*100)}%"></div></div>
         <div style="font-size:11px;color:var(--text3);margin-top:5px">${dc} / ${LESSONS.length} lessons done</div></div>`;}).join('')+'<div style="height:10px"></div>':'';
-    const never=students.filter(s=>activity(s.id).k==='never'), online=students.filter(s=>activity(s.id).k==='online');
+    const cur=enrolled(), never=cur.filter(s=>activity(s.id).k==='never'), online=cur.filter(s=>activity(s.id).k==='online');
     const actHtml=`<div class="card cp" style="margin-bottom:14px;cursor:pointer" onclick="navTo('students')">
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="st">Student logins</span><span class="actb"><i style="background:var(--green)"></i>${online.length} active now</span></div>
-      <div style="font-size:12px;color:var(--text2);margin-top:6px">${students.length-never.length} of ${students.length} have logged in${never.length?` · <span style="color:var(--red)">Never: ${never.slice(0,5).map(s=>esc(s.name.split(' ')[0])).join(', ')}${never.length>5?' +'+(never.length-5):''}</span>`:''}</div></div>`;
+      <div style="font-size:12px;color:var(--text2);margin-top:6px">${cur.length-never.length} of ${cur.length} have logged in${never.length?` · <span style="color:var(--red)">Never: ${never.slice(0,5).map(s=>esc(s.name.split(' ')[0])).join(', ')}${never.length>5?' +'+(never.length-5):''}</span>`:''}</div></div>`;
     const pend=attPending(); updAttBadge();
     const attHtml=pend.length?`<div class="card cp glowmove" style="margin-bottom:14px">
       <div class="st" style="margin-bottom:8px">Take attendance</div>

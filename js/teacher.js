@@ -119,7 +119,7 @@ function grantState(st,n,cid){
 function grantBox(n){
   const cid=myClassId();if(CR!=='teacher'||!cid)return '';
   const g=grantOf(n,cid),used=Object.values(lessonGrants[cid]||{}).some(x=>+x.from===+n);
-  const mem=students.filter(s=>(s.hostClassId||s.classId)===cid);
+  const mem=enrolled().filter(s=>(s.hostClassId||s.classId)===cid);
   const own=g.from?grpSess(cid).find(s=>+s.lessonNum===+n):null;
   return `<div class="xbox gbox">
     <div class="xt">Who can open this lesson <span class="gsub">${esc(clsName(cid))}</span></div>
@@ -131,7 +131,7 @@ function grantBox(n){
     ${own?`<div class="gwarn">The ${esc(own.date)} session is numbered Lesson ${n}. If you will teach a different lesson in it, change its number. <button class="btn bxs" onclick="editSess(event,'${esc(own.id)}')">Edit session</button></div>`:''}`}
     <div class="grow gall"><span class="gn">Whole group</span><button class="btn bxs ${g.all?'bd':'bg2'}" onclick="setGrant(${n},{all:${!g.all}})">${g.all?'Stop opening for all':'Open for all'}</button></div>
     ${mem.map(s=>{const st=grantState(s,n,cid);return `<div class="grow"><span class="gn">${esc(s.name)}</span><span class="bge ${st.on?'bgr':'bgray'}">${st.t}</span>${
-      st.hand?`<button class="btn bxs bd" onclick="togGrant(${n},'${esc(s.id)}')">Close</button>`:st.on?'':`<button class="btn bxs bg2" onclick="togGrant(${n},'${esc(s.id)}')">Open</button>`}</div>`;}).join('')||'<div class="xs">No students in this group yet</div>'}
+      st.hand?`<button class="btn bxs bd" onclick="togGrant(${n},'${esc(s.id)}')">Close</button>`:st.on?'':`<button class="btn bxs bg2" onclick="togGrant(${n},'${esc(s.id)}')">Open</button>`}</div>`;}).join('')||'<div class="xs">No enrolled students in this group</div>'}
   </div>`;
 }
 function togL(n){openL=(openL===n)?null:n; renderCurriculum();}
@@ -276,7 +276,7 @@ function buildSessCard(s,isPast){
 }
 
 function fillSessStudents(sel){
-  const tmp=students.filter(s=>gType(clsById(s.classId))==='temporary');
+  const tmp=students.filter(s=>gType(clsById(s.classId))==='temporary'&&(!s.past||sel.includes(s.id)));
   document.getElementById('si-stu').innerHTML=tmp.length?tmp.map(s=>`<label style="display:flex;align-items:center;gap:5px;font-size:12px;padding:4px 10px;border:1px solid var(--border2);border-radius:20px;cursor:pointer"><input type="checkbox" value="${esc(s.id)}" ${sel.includes(s.id)?'checked':''} style="width:auto"> ${esc(s.name.split(' ').slice(0,2).join(' '))}</label>`).join(''):'<span style="font-size:12px;color:var(--text3)">No temporary students yet</span>';
 }
 function setZoomVis(id,v){const s=sessions.find(x=>x.id===id);if(!s)return;s.zoomVis=v;sv('sessions',sessions);renderSchedule();
@@ -349,19 +349,36 @@ let curStuId=null;
 function renderStudents(){
   const el=document.getElementById('students-list');
   if(!students.length){el.innerHTML='<div class="empty" style="grid-column:1/-1">No students yet</div>';return;}
-  el.innerHTML=students.map(s=>`
-    <div class="scard" onclick="openStuView('${s.id}')">
+  const now=enrolled(), past=pastStudents().sort((a,b)=>b.past.localeCompare(a.past));
+  const card=s=>`
+    <div class="scard${s.past?' spast':''}" onclick="openStuView('${s.id}')">
       <div class="savt">${init2(s.name)}</div>
       <div class="sname">${esc(s.name)}</div>
       <div class="smeta">${esc(s.id)} · ${esc(s.phone||'—')}</div>
       <div style="margin-top:9px;display:flex;gap:5px;flex-wrap:wrap">
-       ${s.classId?gChip(s.classId):'<span class="bge bgold">G'+esc(s.grade||'?')+'</span>'}
+       ${pastBadge(s)}${s.classId?gChip(s.classId):'<span class="bge bgold">G'+esc(s.grade||'?')+'</span>'}
         <span class="bge ${s.group==='online'?'bb':s.group==='physical'?'bgr':'bp'}">${s.group||''}</span>
         ${payStatusBadge(s.id)}
         <span class="bge bgray">${getAttCount(s.id)} sessions</span>
       </div>
-      <div style="margin-top:8px">${actBadge(s.id)}</div>
-    </div>`).join('');
+      <div style="margin-top:8px">${s.past?`<span style="font-size:11px;color:var(--text3)">Finished ${esc(fmtPast(s.past))}</span>`:actBadge(s.id)}</div>
+    </div>`;
+  el.innerHTML=(past.length?`<div class="ssec">Enrolled (${now.length})</div>`:'')+(now.map(card).join('')||'<div class="empty" style="grid-column:1/-1">No enrolled students</div>')+
+    (past.length?`<div class="ssec spsec">Past students (${past.length})<span>Finished the course. Payments and history are kept.</span></div>`+past.map(card).join(''):'');
+}
+function fmtPast(d){return new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
+// Mark a student as finished (past), or bring them back. Nothing is deleted.
+function togPast(sid){
+  const s=students.find(x=>x.id===sid); if(!s)return; const nm=s.name.split(' ')[0];
+  if(s.past){
+    const c=clsById(s.classId); if(c){const g=seatCheck(c,s.id);if(!g)return;s.classId=g.id;}
+    delete s.past;
+  }else{
+    if(!confirm('Mark '+s.name+' as finished?\n\nThey move to Past students and stop counting as enrolled. Payments, attendance and login are kept. You can bring them back any time.'))return;
+    s.past=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  }
+  sv('students',students); closeModal('m-stu-view'); updAttBadge(); rerenderCurrent();
+  toast2(nm+(s.past?' moved to Past students':' is enrolled again'));
 }
 
 function validateTriple(name){return name.trim().split(/\s+/).filter(Boolean).length>=3;}
@@ -439,7 +456,7 @@ function openStuView(sid){
   document.getElementById('stu-view-body').innerHTML=`
     <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
       <div class="savt" style="width:50px;height:50px;font-size:16px">${init2(s.name)}</div>
-      <div>
+      <div>${s.past?`<div style="margin-bottom:4px">${pastBadge(s)} <span style="font-size:11px;color:var(--text3)">Finished ${esc(fmtPast(s.past))}</span></div>`:''}
         <div style="font-size:17px;font-weight:700;color:var(--white)">${esc(s.name)}</div>
         <div style="font-size:12px;color:var(--text3);margin-top:3px">${esc(s.id)} · <span class="bge bgold">${s.classId?esc(clsName(s.classId)):'Grade '+esc(s.grade||'?')}</span> · <span class="bge ${s.group==='online'?'bb':s.group==='physical'?'bgr':'bp'}">${s.group||''}</span></div>
       </div>
@@ -477,6 +494,7 @@ function openStuView(sid){
   document.getElementById('stu-view-body').insertAdjacentHTML('beforeend',reportPanel(s));
   document.getElementById('del-stu').onclick=()=>deleteStu(sid);
   document.getElementById('edit-stu').onclick=()=>editStuOpen(sid);
+  const pb=document.getElementById('past-stu'); pb.textContent=s.past?'Bring back':'Mark as finished'; pb.onclick=()=>togPast(sid);
   openModal('m-stu-view');
 }
 
@@ -501,7 +519,7 @@ function editStuOpen(sid){
 }
 
 function deleteStu(sid){
-  if(!confirm('Delete student and all their data?')) return;
+  if(!confirm('Delete this student and all their payments?\n\nIf they finished the course, press Cancel and use "Mark as finished" instead. That keeps their payment history.')) return;
   students=students.filter(x=>x.id!==sid);
   payments=payments.filter(p=>p.studentId!==sid);
   payRequests=payRequests.filter(r=>r.studentId!==sid);
@@ -669,7 +687,7 @@ function renderPayHistory(){
   ${payments.slice().reverse().map(p=>{
     const s=students.find(x=>x.id===p.studentId);
     return`<tr>
-      <td style="font-weight:600">${s?esc(s.name.split(' ').slice(0,2).join(' ')):p.studentId}</td>
+      <td style="font-weight:600">${s?esc(s.name.split(' ').slice(0,2).join(' ')):p.studentId} ${pastBadge(s)}</td>
       <td>${p.date||'—'}</td>
       <td style="color:var(--green);font-weight:600">${(+p.amount||0).toLocaleString()}</td>
       <td>${esc(p.method||'—')}</td>
@@ -703,13 +721,13 @@ function renderPaySummary(){
   </div>
   ${monthsHtml}
   ${students.length?`  <div class="card"><table class="tbl"><thead><tr><th>Student</th><th>Group</th><th>Fee</th><th>Paid</th><th>Balance</th><th>Status</th><th>SAT date</th><th></th></tr></thead><tbody>
-  ${students.map(s=>{
+  ${[...enrolled(),...pastStudents()].map(s=>{
     const fee=+(s.fee)||0;
     const paid=payments.filter(p=>p.studentId===s.id).reduce((a,p)=>a+(+p.amount||0),0);
     const bal=fee-paid; const status=paid>=fee&&fee>0?'Paid':paid>0?'Partial':'Unpaid';
     const sc=status==='Paid'?'var(--green)':status==='Partial'?'var(--amber)':'var(--red)';
-    return`<tr>
-      <td style="font-weight:600">${esc(s.name.split(' ').slice(0,2).join(' '))}</td>
+    return`<tr${s.past?' class="pastrow"':''}>
+      <td style="font-weight:600">${esc(s.name.split(' ').slice(0,2).join(' '))} ${pastBadge(s)}</td>
       <td><span class="bge ${s.group==='online'?'bb':s.group==='physical'?'bgr':'bp'}">${s.group||''}</span></td>
       <td>${fee.toLocaleString()}</td>
       <td style="color:var(--green)">${paid.toLocaleString()}</td>
@@ -733,7 +751,8 @@ function setIncome(k,v,final){
 
 function openPayModal(sid){
   const sel=document.getElementById('pay-stu');
-  sel.innerHTML=students.map(s=>`<option value="${s.id}">${esc(s.name)} (${s.id})</option>`).join('');
+  const opt=s=>`<option value="${s.id}">${esc(s.name)} (${s.id})</option>`, past=pastStudents();
+  sel.innerHTML=enrolled().map(opt).join('')+(past.length?`<optgroup label="Past students">${past.map(opt).join('')}</optgroup>`:'');
   if(sid) sel.value=sid;
   document.getElementById('pay-date').value=new Date().toISOString().split('T')[0];
   openModal('m-pay');
@@ -760,6 +779,8 @@ function delPayG(pid){payments=payments.filter(p=>p.id!==pid);sv('payments',paym
 // ═══════════════════════════════════════════════════
 // QUIZZES
 // ═══════════════════════════════════════════════════
+// enrolled students, then past students who already have a score or note for this quiz
+function qStu(qd){return [...enrolled(),...pastStudents().filter(s=>{const r=(qd.scores||{})[s.id];return r&&(r.score||r.score===0||r.note);})];}
 function renderQuizzes(){
   document.getElementById('quizzes-list').innerHTML=QUIZZES.map(q=>{
     const qd=gq(q.id);
@@ -781,13 +802,13 @@ function renderQuizzes(){
         <div style="font-size:11px;color:var(--text3);align-self:center">After Lesson ${q.after}</div>
       </div>
       <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:8px">Scores (out of ${qd.max||10})</div>
-      ${students.length?`<table class="tbl"><thead><tr><th>Student</th><th>Score / ${qd.max||10}</th><th>%</th><th>Note</th></tr></thead><tbody>
-      ${students.map(s=>{
+      ${qStu(qd).length?`<table class="tbl"><thead><tr><th>Student</th><th>Score / ${qd.max||10}</th><th>%</th><th>Note</th></tr></thead><tbody>
+      ${qStu(qd).map(s=>{
         const sc=(qd.scores&&qd.scores[s.id])||{score:'',note:''};
         const raw=sc.score!==undefined&&sc.score!==''?+sc.score:null;
         const pct=raw!==null?Math.round(raw/(qd.max||10)*100):null;
-        return`<tr>
-          <td style="font-weight:600">${esc(s.name.split(' ').slice(0,2).join(' '))}</td>
+        return`<tr${s.past?' class="pastrow"':''}>
+          <td style="font-weight:600">${esc(s.name.split(' ').slice(0,2).join(' '))} ${pastBadge(s)}</td>
           <td><input type="number" min="0" max="${qd.max||999}" value="${esc(sc.score||'')}" onchange="sqScore('${q.id}','${s.id}','score',this.value)"></td>
           <td style="color:${pct===null?'var(--text3)':pct>=70?'var(--green)':'var(--red)'}">${pct!==null?pct+'%':'—'}</td>
           <td><input type="text" value="${esc(sc.note||'')}" placeholder="..." onchange="sqScore('${q.id}','${s.id}','note',this.value)"></td>
@@ -865,11 +886,11 @@ function openClassesModal(){
 function renderClassesList(){
   const el=document.getElementById('classes-list');
   el.innerHTML=classes.length?`<table class="tbl"><thead><tr><th>Group</th><th>Grade</th><th>Target SAT</th><th>Students</th><th>Progress</th><th></th></tr></thead><tbody>${
-    classes.map(c=>{const n=students.filter(s=>s.classId===c.id).length;const d=doneCount(c.id);
+    classes.map(c=>{const n=gMembers(c.id).length;const d=doneCount(c.id);
       return`<tr><td><input type="text" value="${esc(c.name)}" onchange="updClass('${c.id}','name',this.value)"></td>
       <td>G${esc(c.grade)}</td>
       <td><select onchange="updClass('${c.id}','satDate',this.value)"><option value="">Not set</option>${SAT_DATES.map(x=>`<option value="${x.d}" ${x.d===c.satDate?'selected':''}>${x.l}</option>`).join('')}</select></td>
-      <td>${n} / ${rateCard().max||8}<div style="font-size:11px;color:var(--text3)">${rateFor(Math.max(n,1))} EGP each</div></td><td>${d}/${LESSONS.length}</td>
+      <td>${n} / ${rateCard().max||8}<div style="font-size:11px;color:var(--text3)">${rateFor(gPriceSize(c.id))} EGP each</div></td><td>${d}/${LESSONS.length}</td>
       <td><button class="btn bxs bd" onclick="delClass('${c.id}')">Del</button></td></tr>`;}).join('')}</tbody></table>`
     :'<div class="empty" style="padding:14px">No groups yet</div>';
 }
@@ -881,7 +902,7 @@ function addClass(){
 function updClass(id,f,v){const c=clsById(id);if(c){c[f]=v;sv('classes',classes);toast2('Saved');}}
 function delClass(id){
   const n=students.filter(s=>s.classId===id).length;
-  if(n){toast2('Move its '+n+' student(s) to another group first');return;}
+  if(n){toast2('Move its '+n+' student(s) to another group first (past students count too)');return;}
   if(!confirm('Delete group "'+clsName(id)+'"?'))return;
   classes=classes.filter(c=>c.id!==id); delete classProgress[id];
   if(lessonGrants[id]){delete lessonGrants[id];sv('lessonGrants',lessonGrants);}
