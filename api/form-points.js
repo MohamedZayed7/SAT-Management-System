@@ -1,5 +1,5 @@
 // Reads how many points public Google Forms are worth, so the homework max score fills itself in.
-// GET /api/form-points?u=<form link>&u=<form link>  →  { "<form link>": {points:13} | {points:null, why:"..."} }
+// GET /api/form-points?u=<form link> <form link>  (separated by spaces)  →  { "<form link>": {points:13} | {points:null, why:"..."} }
 // Google blocks browsers from reading forms directly, so this small Vercel function does it.
 // It only ever opens Google Forms pages, sends no data about the site or its users, and stores nothing.
 const MAX_LINKS = 40, MAX_HOPS = 4, TIMEOUT = 7000;
@@ -46,7 +46,7 @@ async function read(raw) {
 
 module.exports = async (req, res) => {
   if (req.method !== 'GET') return res.status(405).json({ error: 'GET only' });
-  const links = [...new Set([].concat((req.query && req.query.u) || []))].slice(0, MAX_LINKS);
+  const links = [...new Set((new URL(req.url, 'http://x').searchParams.get('u') || '').split(/\s+/).filter(Boolean))].slice(0, MAX_LINKS);
   const out = {}, queue = links.slice();
   await Promise.all(Array.from({ length: 8 }, async () => { while (queue.length) { const l = queue.shift(); out[l] = await read(l); } }));
   const busy = Object.values(out).some(o => o.why === 'busy');

@@ -205,7 +205,7 @@ async function syncFormPoints(only){
   if(only)hwPaint(only);
   if(!links.length)return;
   let got={};
-  try{const r=await fetch('/api/form-points?'+links.map(l=>'u='+encodeURIComponent(l)).join('&')); if(!r.ok)throw 0; got=await r.json();}
+  try{const r=await fetch('/api/form-points?u='+encodeURIComponent(links.join(' '))); if(!r.ok)throw 0; got=await r.json();}
   catch(e){if(!only)_fpAt=0;}
   if(CR!=='teacher'&&CR!=='assistant')return; // signed out while waiting
   links.forEach(l=>{const g=got[l]; if(g&&g.points||!FORM_PTS[l]||!FORM_PTS[l].points)FORM_PTS[l]=g||{points:null,why:'busy'};});
