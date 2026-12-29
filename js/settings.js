@@ -23,7 +23,18 @@ function applyTheme(){
   if(sw)sw.textContent=t==='light'?'Light mode':'Dark mode';
   document.querySelectorAll('.thtog').forEach(b=>b.setAttribute('aria-pressed',t==='light'));
 }
-function toggleTheme(){const r=document.documentElement;r.classList.add('th-anim');_lsSet('theme',curTheme()==='light'?'dark':'light');applyTheme();clearTimeout(window._thT);window._thT=setTimeout(()=>r.classList.remove('th-anim'),600);}
+function toggleTheme(){
+  const r=document.documentElement,next=curTheme()==='light'?'dark':'light';
+  _lsSet('theme',next);
+  // th-anim switches off per-element colour animations while the theme flips (only the switch knob still slides)
+  const flip=()=>{
+    r.classList.add('th-anim');applyTheme();
+    clearTimeout(window._thT);window._thT=setTimeout(()=>r.classList.remove('th-anim'),600);
+  };
+  if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches)return flip();
+  const vt=document.startViewTransition(flip);
+  [vt.ready,vt.finished].forEach(p=>p.catch(()=>{})); // a quick second click cancels the first fade
+}
 
 // staggered entrance for the active page
 function animateIn(){
