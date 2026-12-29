@@ -22,7 +22,7 @@ Live on Vercel from this repo's `main` branch. Back end: Supabase project `esgeb
 - **Data store:** `app_data(key, value jsonb)`. Main keys: `students`, `teachers`, `classes` (groups), `sessions`, `lessonData`, `classProgress`, `sessRecords`, `payments`, `quizzes`, `quizData`, `extras`, `settings` (with `brand`: name, sub, tagline, accent, theme, wa).
 - **Realtime:** the `_signal` trigger writes to the small `app_changes` table; clients re-fetch through RPCs (debounced, skipping their own echo). Falls back to 60 s polling.
 - **Main RPCs:** `login`, `me`, `logout`, `change_password`, `app_load` / `app_load_v2` (filters everything per student), `app_save`, `pr_*` (payment requests), `bb_*` (Bluebook practice results), `report_data`, `report_for`, `report_link`, `report_public`, `login_activity`, `public_brand`, `parent_login`, `parent_view`, `parent_logout`. Helpers: `_my_rate`, `_group_rate`, `_paid`, `_lesson_allowed`, `_note_login`, `_profile`, `_sess`, `_staff`.
-- **Payments:** `pay_requests` + `pay_request_images` (screenshots as compressed base64 JPEG).
+- **Payments:** `pay_requests` + `pay_request_images` (screenshots as compressed base64 JPEG). Students must pick a lesson from a list (`payLessonOpts`); only the teacher can use "General" (opens all lessons).
 
 ## Features (current)
 - **Groups** (trial / temporary, max 8, own colour), rate card (2–3 students 550 EGP, 4–8 450 EGP; there's an overlapping "2–2" tier he may want fixed), per-student custom price.
