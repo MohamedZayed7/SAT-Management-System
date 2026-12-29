@@ -93,6 +93,11 @@ function renderMyScores(){
 // ═══════════════════════════════════════════════════
 // STUDENT — MY PAYMENTS (fee info + screenshot upload)
 // ═══════════════════════════════════════════════════
+// Students must say which lesson they are paying for. Only the teacher can record a "General" payment.
+function payLessonOpts(){
+  const ls=visibleLessons().filter(l=>lessonAllowed(l.n));
+  return '<option value="">Choose the lesson</option>'+ls.map(l=>`<option value="${+l.n}">Lesson ${+l.n}: ${esc(String(l.title||'').trim())}</option>`).join('');
+}
 function renderMyPayments(){
   const el=document.getElementById('my-payments-content'); if(!el) return;
   const sid=CU.id;
@@ -121,7 +126,7 @@ function renderMyPayments(){
   <div class="card cp" style="margin-bottom:18px">
     <div class="st" style="margin-bottom:6px">Upload payment screenshot</div>
     <div style="font-size:12px;color:var(--text3);margin-bottom:14px">After transferring, upload a screenshot here. Your teacher will review and grant access.</div>
-    <div class="fg3">
+    <div class="fg2">
       <div class="fg"><label class="fl">Amount paid (EGP) *</label><input type="number" id="up-amt" min="0" placeholder="0" value="${esc(myRate||'')}"></div>
       <div class="fg"><label class="fl">Payment method *</label>
         <select id="up-method">
@@ -131,8 +136,8 @@ function renderMyPayments(){
           <option value="etisalat">Etisalat Cash</option>
           <option value="other">Other</option>
         </select></div>
-      <div class="fg"><label class="fl">Lesson # (if for specific lesson)</label><input type="number" id="up-lesson" min="0" max="20" placeholder="0 = general"></div>
     </div>
+    <div class="fg"><label class="fl" for="up-lesson">Which lesson are you paying for? *</label><select id="up-lesson">${payLessonOpts()}</select></div>
     <div class="fg"><label class="fl">Note (optional)</label><input type="text" id="up-note" placeholder="Transaction reference number..."></div>
     <div class="fg">
       <label class="fl">Payment screenshot *</label>
@@ -188,10 +193,11 @@ async function submitPayRequest(){
   if(_submitting) return;
   const amt=document.getElementById('up-amt').value;
   const method=document.getElementById('up-method').value;
-  const lesson=document.getElementById('up-lesson').value;
+  const lesson=+document.getElementById('up-lesson').value||0;
   const note=document.getElementById('up-note').value.trim();
   const file=document.getElementById('up-file').files[0];
   if(!amt||+amt<=0){toast2('Amount required');return;}
+  if(!lesson){toast2('Please choose the lesson you are paying for');return;}
   if(!file){toast2('Please upload a payment screenshot');return;}
   if(!DB_READY){toast2('Not connected — please refresh and try again');return;}
 
@@ -202,7 +208,7 @@ async function submitPayRequest(){
     const img=await compressImage(file);
     if(img.length>4000000){toast2('Screenshot is too large. Please crop it and try again.');return;}
     const extraId='';
-    const ins=await rpc('pr_submit',{p_token:TOKEN,p_id:id,p_amount:+amt,p_method:method,p_lesson:lesson?+lesson:null,p_note:note,p_image:img,p_extra:extraId||null});
+    const ins=await rpc('pr_submit',{p_token:TOKEN,p_id:id,p_amount:+amt,p_method:method,p_lesson:lesson,p_note:note,p_image:img,p_extra:extraId||null});
     if(ins.error){toast2('Not submitted: '+ins.error.message+'. Please try again.');return;}
     upsertLocalPR(ins.data);
     toast2('Screenshot submitted! Your teacher will review it shortly.');
