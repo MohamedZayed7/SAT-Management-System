@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════
 // SITE SEARCH (teacher + assistant only)
-// One bar in every page banner and at the top of the phone menu. Ctrl/⌘ + K or "/" opens it too.
+// A small round button beside every page title (and in the phone menu) that stretches open into the search bar. Ctrl/⌘ + K or "/" opens it too.
 // Works on data already loaded in the browser, so it makes no extra server calls.
 // ═══════════════════════════════════════════════════
 // students: name (start of any word), ID, student phone or parent phone ──
@@ -62,7 +62,8 @@ function gsFind(q){
 }
 function gsRender(){
   const inp=document.getElementById('gs-in'), q=inp.value.trim(), out=document.getElementById('gs-out');
-  document.getElementById('gs-x').textContent=inp.value?'Clear':'Close';
+  document.getElementById('gs-ov').classList.toggle('typed',!!inp.value);
+  document.getElementById('gs-x').setAttribute('aria-label',inp.value?'Clear search':'Close search');
   const secs=gsFind(q).filter(x=>x[1].length), seen=new Set(); gsItems=[]; gsSel=0; let d=0;
   out.classList.toggle('gs-home',!q);
   out.innerHTML=secs.map(([h,a])=>`<div class="gs-h">${h}</div><div class="gs-sec">`+a.map(r=>{const i=gsItems.push(r)-1; seen.add(r.k);
@@ -79,7 +80,7 @@ function gsMove(i,scroll){
   gsSel=i; const e=document.getElementById('gs-r'+i), inp=document.getElementById('gs-in'); if(!e){inp.removeAttribute('aria-activedescendant');return;}
   e.classList.add('on'); e.setAttribute('aria-selected','true'); inp.setAttribute('aria-activedescendant',e.id); if(scroll)e.scrollIntoView({block:'nearest'});
 }
-function gsGo(i){const r=gsItems[i];if(!r)return;closeSearch();r.go();}
+function gsGo(i){const r=gsItems[i];if(!r)return;closeSearch(true);r.go();}
 function gsKey(e){
   if(e.key==='Tab'||e.target.id!=='gs-in')return;
   const n=gsItems.length;
@@ -88,37 +89,63 @@ function gsKey(e){
   else if(e.key==='Enter'&&!e.isComposing){e.preventDefault();gsGo(gsSel);}
 }
 function gsClear(){const i=document.getElementById('gs-in');if(!i.value){closeSearch();return;}i.value='';gsRender();i.focus();}
+const GS_EASE='cubic-bezier(.22,1,.36,1)';
+let gsAnim=null, gsW=0;
+function gsCalm(){return matchMedia('(prefers-reduced-motion:reduce)').matches||!document.body.animate;}
+function gsPlace(r){return {left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'};}
+function gsRect(el){if(!el||!el.offsetParent)return null;const r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth?r:null;}
+function gsTarget(r){ // the open bar keeps the button's right edge, so it grows sideways out of it
+  const vw=document.documentElement.clientWidth, h=54;
+  if(vw<=768)return {left:12,top:12,width:vw-24,height:h};
+  const w=Math.min(600,vw-48);
+  return r?{left:Math.max(24,Math.min(r.right,vw-24)-w),top:Math.max(16,Math.min(r.top+(r.height-h)/2,innerHeight*.25)),width:w,height:h}:{left:(vw-w)/2,top:innerHeight*.09,width:w,height:h};
+}
 function openSearch(from){
   if(!gsStaff())return;
-  const ov=document.getElementById('gs-ov'), box=ov.querySelector('.gs-box'), inp=document.getElementById('gs-in');
-  if(ov.classList.contains('open'))return;
-  gsFrom=from||null; const f=from&&from.getBoundingClientRect(); closeMobSb();
+  const ov=document.getElementById('gs-ov'), pill=ov.querySelector('.gs-pill'), pan=ov.querySelector('.gs-panel'), inp=document.getElementById('gs-in');
+  if(ov.classList.contains('open')&&!ov.classList.contains('shut'))return;
+  if(gsAnim){gsAnim.onfinish=null;gsAnim.cancel();gsAnim=null;}
+  if(gsFrom)gsFrom.classList.remove('gs-hid');
+  gsFrom=from||null; const f=gsRect(from), t=gsTarget(f); closeMobSb();
   document.getElementById('gs-opt').innerHTML=`<span>Report</span><select aria-label="Report period" onchange="RP.days=+this.value">${RP_PERIODS.map(([v,l])=>`<option value="${v}" ${RP.days===v?'selected':''}>${l}</option>`).join('')}</select>
     <select aria-label="Report language" onchange="RP.lang=this.value"><option value="en" ${RP.lang==='en'?'selected':''}>English</option><option value="ar" ${RP.lang==='ar'?'selected':''}>العربية</option></select>`;
-  inp.value=''; gsSeen=new Set(); ov.classList.add('open'); gsFit(); gsRender();
-  inp.focus(); // same tap, so phones open the keyboard
-  if(box.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){ // the bar flies from where it was tapped
-    const b=box.querySelector('.gs-top').getBoundingClientRect();
-    const start=f&&f.width?`translate(${f.left+f.width/2-b.left-b.width/2}px,${f.top-b.top}px) scale(${Math.min(1,f.width/b.width)})`:'translateY(-18px) scale(.96)';
-    box.animate([{transform:start,opacity:.4},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.2,1.25,.35,1)'});
+  inp.value=''; gsSeen=new Set(); ov.classList.remove('shut'); ov.classList.add('open');
+  Object.assign(pill.style,gsPlace(t)); Object.assign(pan.style,{left:t.left+'px',top:t.top+t.height+10+'px',width:t.width+'px'}); ov.style.setProperty('--gst',t.top+t.height+22+'px');
+  gsW=ov.offsetWidth; gsFit(); gsRender(); inp.focus({preventScroll:true}); // same tap, so phones open the keyboard
+  if(from)from.classList.add('gs-hid');
+  if(!gsCalm()){
+    const s=f||{left:t.left+t.width/2-27,top:t.top,width:54,height:54};
+    gsAnim=pill.animate([gsPlace(s),gsPlace(t)],{duration:620,easing:GS_EASE});
   }
 }
-function closeSearch(){const ov=document.getElementById('gs-ov');if(!ov||!ov.classList.contains('open'))return;ov.classList.remove('open');document.getElementById('gs-in').blur();if(gsFrom&&gsFrom.offsetParent)gsFrom.focus({preventScroll:true});}
+function closeSearch(fast){ // shrinks back into the round button; fast = a result was picked
+  const ov=document.getElementById('gs-ov'); if(!ov||!ov.classList.contains('open')||ov.classList.contains('shut'))return;
+  const pill=ov.querySelector('.gs-pill'), from=gsFrom, now=pill.getBoundingClientRect(), to=fast===true?null:gsRect(from);
+  if(gsAnim){gsAnim.onfinish=null;gsAnim.cancel();gsAnim=null;}
+  document.getElementById('gs-in').blur(); ov.classList.add('shut');
+  const done=()=>{gsAnim=null;ov.classList.remove('open','shut');if(from){from.classList.remove('gs-hid');if(to)from.focus({preventScroll:true});}};
+  if(!to||gsCalm()){done();return;}
+  gsAnim=pill.animate([gsPlace(now),gsPlace({left:to.right-50,top:to.top,width:to.height,height:to.height,...(to.width<=60?{left:to.left}:{left:to.right-to.height})})],{duration:460,easing:GS_EASE,fill:'forwards'});
+  gsAnim.onfinish=()=>{const a=gsAnim;done();if(a)a.cancel();};
+}
 function gsFit(){const ov=document.getElementById('gs-ov'),v=window.visualViewport;if(ov&&ov.classList.contains('open')&&v)ov.style.setProperty('--gsh',v.height+'px');} // stay above the phone keyboard
 function buildSearch(){
   document.querySelectorAll('.gs-bar').forEach(e=>e.remove()); if(!gsStaff())return;
   const key=/Mac|iPhone|iPad/.test(navigator.platform)?'⌘ K':'Ctrl K';
   const bar=()=>{const b=document.createElement('button');b.type='button';b.className='gs-bar';b.setAttribute('aria-label','Search the site');b.onclick=()=>openSearch(b);
-    b.innerHTML=`<span class="gs-in">${GS_ICON}<span class="gs-ph">Search <span class="gs-roll"><span><i>students</i><i>lessons</i><i>groups</i><i>sessions</i><i>students</i></span></span></span><kbd>${key}</kbd></span>`;return b;};
+    b.innerHTML=`<span class="gs-in">${GS_ICON}<span class="gs-lb">Search <kbd>${key}</kbd></span></span>`;return b;};
   document.querySelectorAll('.main .page[id]').forEach(p=>{const h=p.querySelector(':scope>.ph');if(h&&!p.dataset.role)h.append(bar());});
   document.querySelector('.sb-brand').append(bar());
   if(document.getElementById('gs-ov'))return;
   const ov=document.createElement('div'); ov.id='gs-ov'; ov.onkeydown=gsKey; ov.onclick=e=>{if(e.target===ov)closeSearch();};
-  ov.innerHTML=`<div class="gs-box" role="dialog" aria-modal="true" aria-label="Search">
-    <div class="gs-top">${GS_ICON}<input type="text" id="gs-in" role="combobox" aria-expanded="true" aria-controls="gs-out" aria-label="Search" placeholder="Name, ID, phone, lesson…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" oninput="gsRender()"><button type="button" id="gs-x" onclick="gsClear()">Close</button></div>
-    <div id="gs-opt" hidden></div><div id="gs-out" role="listbox" aria-label="Results"></div></div>`;
+  ov.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Search">
+    <div class="gs-pill"><div class="gs-in">${GS_ICON}<div class="gs-fld"><span class="gs-ph" aria-hidden="true">Search <span class="gs-roll"><span><i>students</i><i>lessons</i><i>groups</i><i>sessions</i><i>students</i></span></span></span>
+      <input type="text" id="gs-in" role="combobox" aria-expanded="true" aria-controls="gs-out" aria-label="Search by name, ID, phone or lesson" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" oninput="gsRender()"></div>
+      <button type="button" id="gs-x" onclick="gsClear()" aria-label="Close search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+    <div class="gs-panel"><div id="gs-opt" hidden></div><div id="gs-out" role="listbox" aria-label="Results"></div></div></div>`;
   document.body.append(ov);
   if(window.visualViewport)visualViewport.addEventListener('resize',gsFit);
+  addEventListener('resize',()=>{if(ov.classList.contains('open')&&ov.offsetWidth!==gsW)closeSearch(true);gsW=ov.offsetWidth||gsW;});
   document.addEventListener('keydown',e=>{
     if(!gsStaff())return;
     if(e.key==='Escape'){closeSearch();return;} // here, not on the box: focus is lost while a report is being made

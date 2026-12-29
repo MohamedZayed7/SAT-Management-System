@@ -613,30 +613,41 @@ body.stu-ar #toast-el{font-family:'Noto Kufi Arabic',Tahoma,sans-serif}
 .spast .savt{filter:grayscale(1)}
 .scard.spast:hover .savt,.scard.spast:hover .sname{opacity:1}
 
-/* ── Site search: bar in every banner + pop-up. Animations use transform/opacity only, so phones stay smooth ── */
-.gs-bar{position:relative;display:block;width:min(560px,100%);height:50px;margin:14px auto 0;padding:0;border:0;border-radius:27px;background:color-mix(in srgb,var(--accent) 30%,#222);overflow:hidden;cursor:pointer;font:inherit;isolation:isolate;transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
-.gs-bar::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:640px;height:640px;margin:-320px;background:conic-gradient(transparent 0 58%,var(--accent) 78%,#fff3cf 84%,transparent 86%);animation:gsspin 5s linear infinite}
+/* ── Site search: a round button beside each page title that stretches open into a bar, results card below ── */
+.main .page>.ph{position:relative;z-index:auto}
+.gs-bar,.gs-pill{padding:0;border:0;border-radius:27px;background:color-mix(in srgb,var(--accent) 34%,#222);overflow:hidden;font:inherit;isolation:isolate}
+.gs-bar::before,.gs-pill::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:640px;height:640px;margin:-320px;background:conic-gradient(transparent 0 58%,var(--accent) 78%,#fff3cf 84%,transparent 86%);animation:gsspin 5s linear infinite}
+.gs-bar::before{width:80px;height:80px;margin:-40px}
 @keyframes gsspin{to{transform:rotate(1turn)}}
-.gs-bar:hover{transform:scale(1.025)}.gs-bar:active{transform:scale(.97)}
+.gs-bar{position:absolute;top:44px;right:30px;width:52px;height:52px;cursor:pointer;transition:width .5s cubic-bezier(.22,1,.36,1),transform .25s;box-shadow:0 0 24px -8px var(--accent)}
+.gs-bar:active{transform:scale(.94)}.gs-bar.gs-hid{visibility:hidden}
 .gs-bar:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.gs-in{position:absolute;inset:1.5px;border-radius:26px;background:#141414;color:#b5b5b5;display:flex;align-items:center;gap:12px;padding:0 18px;font-size:15px}
+.gs-in{position:absolute;inset:1.5px;border-radius:26px;background:#141414;color:#c4c4c4;display:flex;align-items:center;gap:13px;padding:0 0 0 15px;font-size:15px;overflow:hidden}
 .gs-ic{width:19px;height:19px;flex:none;color:var(--accent);transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
-.gs-bar:hover .gs-ic{transform:rotate(-14deg) scale(1.15)}
-.gs-ph{flex:1;display:flex;gap:.35em;text-align:start}
-.gs-roll{height:1.5em;line-height:1.5em;overflow:hidden;color:#fff}
+.gs-lb{white-space:nowrap;opacity:0;transition:opacity .25s;font-size:14px}
+.gs-bar kbd{font:inherit;font-size:11px;color:#a5a5a5;border:1px solid #3a3a3a;border-radius:4px;padding:2px 7px;margin-inline-start:8px}
+@media(hover:hover) and (min-width:1100px){.main .gs-bar:hover,.main .gs-bar:focus-visible{width:188px}.main .gs-bar:hover::before,.main .gs-bar:focus-visible::before{width:210px;height:210px;margin:-105px}.gs-bar:hover .gs-lb,.gs-bar:focus-visible .gs-lb{opacity:1}.gs-bar:hover .gs-ic{transform:rotate(-14deg) scale(1.12)}}
+.sb-brand{position:relative}.sb-brand .gs-bar{display:none}
+#gs-ov{position:fixed;inset:0;z-index:200;display:none}
+#gs-ov.open{display:block}
+#gs-ov::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.62);pointer-events:none;animation:gsfade .35s both}
+#gs-ov.shut{pointer-events:none}#gs-ov.shut::before{opacity:0;animation:none;transition:opacity .35s}
+@keyframes gsfade{from{opacity:0}}
+.gs-pill{position:absolute;contain:strict;box-shadow:0 0 40px -10px var(--accent)}
+.gs-fld{position:relative;flex:1;min-width:0;height:100%}
+.gs-fld input[type=text]{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none!important;color:#fff;font-size:17px;outline:none;box-shadow:none;caret-color:var(--accent)}
+.gs-ph{position:absolute;inset:0;display:flex;align-items:center;gap:.35em;font-size:16px;line-height:1.5em;white-space:nowrap;color:#a5a5a5;pointer-events:none;animation:gsfade .4s .2s both}
+#gs-ov.typed .gs-ph{display:none}
+.gs-roll{height:1.5em;overflow:hidden;color:#d8d8d8}
 .gs-roll>span{display:block;animation:gsroll 10s cubic-bezier(.7,0,.2,1) infinite}
 .gs-roll i{display:block;font-style:normal;height:1.5em}
-.gs-ph{line-height:1.5em}
 @keyframes gsroll{0%,20%{transform:translateY(0)}25%,45%{transform:translateY(-20%)}50%,70%{transform:translateY(-40%)}75%,95%{transform:translateY(-60%)}100%{transform:translateY(-80%)}}
-.gs-bar kbd{font:inherit;font-size:11px;color:#a5a5a5;border:1px solid #3a3a3a;border-radius:4px;padding:2px 7px}
-.sb-brand .gs-bar{display:none}
-#gs-ov{position:fixed;inset:0;z-index:200;display:none;background:rgba(0,0,0,.72);padding:9vh 16px 16px}
-#gs-ov.open{display:block;animation:gsfade .2s both}
-@keyframes gsfade{from{opacity:0}}
-.gs-box{width:min(640px,100%);max-height:calc(var(--gsh,100vh) - 9vh - 24px);margin:0 auto;display:flex;flex-direction:column;background:var(--card);border:1px solid color-mix(in srgb,var(--accent) 55%,var(--border2));border-radius:14px;overflow:hidden;box-shadow:0 24px 70px -18px rgba(0,0,0,.7),0 0 60px -22px var(--accent);transform-origin:50% 0}
-.gs-top{display:flex;align-items:center;gap:12px;padding:0 6px 0 18px;height:58px;flex:none;border-bottom:1px solid var(--border)}
-.gs-top input[type=text]{flex:1;min-width:0;height:56px;padding:0;border:0;background:none;font-size:17px;outline:none;box-shadow:none}
-#gs-x{height:44px;padding:0 12px;border:0;background:none;color:var(--text2);font:inherit;font-size:13px;cursor:pointer}
+#gs-x{flex:none;width:48px;height:48px;border:0;background:none;color:#c4c4c4;cursor:pointer;display:flex;align-items:center;justify-content:center;animation:gsfade .3s .3s both}
+#gs-x:hover{color:#fff}
+#gs-ov.shut #gs-x,#gs-ov.shut .gs-ph,#gs-ov.shut input{animation:none;opacity:0;transition:opacity .12s}
+.gs-panel{position:absolute;display:flex;flex-direction:column;max-height:calc(var(--gsh,100dvh) - var(--gst,90px));background:var(--card);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--border2));border-radius:16px;overflow:hidden;box-shadow:0 24px 70px -18px rgba(0,0,0,.7);transform-origin:100% 0;animation:gsdrop .5s .2s cubic-bezier(.22,1,.36,1) both}
+@keyframes gsdrop{from{opacity:0;transform:translateY(-16px) scale(.97)}}
+#gs-ov.shut .gs-panel{animation:none;opacity:0;transform:translateY(-10px) scale(.98);transition:opacity .16s,transform .25s}
 #gs-opt:not([hidden]){display:flex;align-items:center;gap:8px;padding:10px 18px 0;font-size:12px;color:var(--text2);flex:none}
 #gs-opt select{width:auto;flex:0 1 auto;min-width:0;padding:7px 10px;font-size:13px}
 #gs-out{overflow-y:auto;overscroll-behavior:contain;padding:6px 8px 10px;min-height:0}
@@ -654,8 +665,9 @@ body.stu-ar #toast-el{font-family:'Noto Kufi Arabic',Tahoma,sans-serif}
 .gs-dl{flex:none;min-height:36px}
 .gs-home .gs-sec{display:grid;grid-template-columns:1fr 1fr}
 @media(max-width:768px){
-  .gs-bar kbd{display:none}.sb-brand .gs-bar{display:block;height:46px;margin-top:14px}.sb-brand .gs-in{padding:0 14px;font-size:14px;gap:9px}
-  #gs-ov{padding:max(10px,env(safe-area-inset-top)) 10px 10px}.gs-box{max-height:calc(var(--gsh,100dvh) - 24px)}
+  .gs-bar{top:29px;right:14px;width:46px;height:46px}.gs-in{padding-left:13px}
+  #page-faq>.ph>div:first-child{padding-inline:44px}
+  .sb-brand .gs-bar{display:block;top:18px;right:14px}.sb-brand .sb-name{padding-inline-end:52px}
 }
 
 /* Student window: details on the left, payments + report on the right (one column on phones) */
