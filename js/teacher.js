@@ -346,23 +346,65 @@ function saveSess(){
 // STUDENTS
 // ═══════════════════════════════════════════════════
 let curStuId=null;
+// ── Search on the Students page: name (start of any word), ID, student phone or parent phone ──
+function sqNorm(t){return String(t||'').toLowerCase().replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();}
+function sqPhone(t){return sqNorm(t).replace(/\D/g,'').replace(/^(00)?20(?=1)/,'').replace(/^0/,'');} // +20 10…, 0020 10… and 010… all become 10…
+function findStu(q){
+  q=sqNorm(q); if(!q)return [];
+  const words=q.split(' '), num=/^[\d\s+()-]+$/.test(q), dg=q.replace(/\D/g,''), ph=sqPhone(q);
+  const rank=s=>{
+    const id=sqNorm(s.id), nw=sqNorm(s.name).split(' ');
+    if(id===q)return 0;
+    if(words.every(w=>nw.some(n=>n.startsWith(w))))return nw[0].startsWith(words[0])?1:2;
+    if(id.startsWith(q))return 3;
+    if(num&&dg.length>=3&&[s.phone,s.parentPhone].some(p=>p&&(sqPhone(p).includes(ph)||sqNorm(p).replace(/\D/g,'').includes(dg))))return 4;
+    if(id.includes(q))return 5;
+    return q.length>=3&&nw.join(' ').includes(q)?6:9;
+  };
+  return students.map(s=>[rank(s),s]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||(a[1].past?1:0)-(b[1].past?1:0)||a[1].name.localeCompare(b[1].name)).map(x=>x[1]);
+}
+function stuQ(){return (document.getElementById('stu-q')||{}).value||'';}
+function searchStu(){
+  const on=!!stuQ().trim(), o=document.getElementById('stu-qopt');
+  document.getElementById('stu-qx').hidden=!stuQ();
+  if(on&&o.hidden)o.innerHTML=`<span>Report</span>
+    <select aria-label="Report period" onchange="RP.days=+this.value">${RP_PERIODS.map(([d,l])=>`<option value="${d}" ${RP.days===d?'selected':''}>${l}</option>`).join('')}</select>
+    <select aria-label="Report language" onchange="RP.lang=this.value"><option value="en" ${RP.lang==='en'?'selected':''}>English</option><option value="ar" ${RP.lang==='ar'?'selected':''}>العربية</option></select>`;
+  o.hidden=!on; renderStudents();
+}
+function clearStuQ(){const i=document.getElementById('stu-q');i.value='';searchStu();i.focus();}
+function stuQKey(e){
+  if(e.key==='Escape')clearStuQ();
+  else if(e.key==='Enter'){const f=findStu(stuQ());e.target.blur();if(f.length===1)openStuView(f[0].id);}
+}
+function sqMark(name,q){ // highlight the typed letters at the start of each matching word
+  const ws=sqNorm(q).split(' ').filter(Boolean);
+  return String(name||'').split(/\s+/).map(n=>{const w=ws.filter(x=>sqNorm(n).startsWith(x)).sort((a,b)=>b.length-a.length)[0];
+    return w?'<mark>'+esc(n.slice(0,w.length))+'</mark>'+esc(n.slice(w.length)):esc(n);}).join(' ');
+}
 function renderStudents(){
   const el=document.getElementById('students-list');
   if(!students.length){el.innerHTML='<div class="empty" style="grid-column:1/-1">No students yet</div>';return;}
   const now=enrolled(), past=pastStudents().sort((a,b)=>b.past.localeCompare(a.past));
+  const q=stuQ().trim();
   const card=s=>`
     <div class="scard${s.past?' spast':''}" onclick="openStuView('${s.id}')">
       <div class="savt">${init2(s.name)}</div>
-      <div class="sname">${esc(s.name)}</div>
-      <div class="smeta">${esc(s.id)} · ${esc(s.phone||'—')}</div>
+      <div class="sname">${q?sqMark(s.name,q):esc(s.name)}</div>
+      <div class="smeta">${esc(s.id)} · ${esc(s.phone||'—')}</div>${q&&s.parentPhone?`
+      <div class="smeta">Parent · ${esc(s.parentPhone)}</div>`:''}
       <div style="margin-top:9px;display:flex;gap:5px;flex-wrap:wrap">
        ${pastBadge(s)}${s.classId?gChip(s.classId):'<span class="bge bgold">G'+esc(s.grade||'?')+'</span>'}
         <span class="bge ${s.group==='online'?'bb':s.group==='physical'?'bgr':'bp'}">${s.group||''}</span>
         ${payStatusBadge(s.id)}
         <span class="bge bgray">${getAttCount(s.id)} sessions</span>
       </div>
-      <div style="margin-top:8px">${s.past?`<span style="font-size:11px;color:var(--text3)">Finished ${esc(fmtPast(s.past))}</span>`:actBadge(s.id)}</div>
+      <div style="margin-top:8px">${s.past?`<span style="font-size:11px;color:var(--text3)">Finished ${esc(fmtPast(s.past))}</span>`:actBadge(s.id)}</div>${q?`
+      <button class="btn bsm bw sqdl" onclick="event.stopPropagation();quickReport('${esc(s.id)}',this)">⬇ Download report</button>`:''}
     </div>`;
+  if(q){const f=findStu(q);
+    el.innerHTML=f.length?`<div class="ssec" role="status">${f.length} student${f.length!==1?'s':''} found</div>`+f.map(card).join(''):`<div class="empty" style="grid-column:1/-1">No student matches “${esc(q)}”</div>`;
+    return;}
   el.innerHTML=(past.length?`<div class="ssec">Enrolled (${now.length})</div>`:'')+(now.map(card).join('')||'<div class="empty" style="grid-column:1/-1">No enrolled students</div>')+
     (past.length?`<div class="ssec spsec">Past students (${past.length})<span>Finished the course. Payments and history are kept.</span></div>`+past.map(card).join(''):'');
 }
