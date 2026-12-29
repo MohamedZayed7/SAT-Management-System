@@ -94,38 +94,44 @@ let gsAnim=null, gsW=0;
 function gsCalm(){return matchMedia('(prefers-reduced-motion:reduce)').matches||!document.body.animate;}
 function gsPlace(r){return {left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'};}
 function gsRect(el){if(!el||!el.offsetParent)return null;const r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth?r:null;}
-function gsTarget(r){ // the open bar keeps the button's right edge, so it grows sideways out of it
+function gsTarget(r){ // the open bar keeps the button's left edge, so it pops out to the right
   const vw=document.documentElement.clientWidth, h=54;
   if(vw<=768)return {left:12,top:12,width:vw-24,height:h};
   const w=Math.min(600,vw-48);
-  return r?{left:Math.max(24,Math.min(r.right,vw-24)-w),top:Math.max(16,Math.min(r.top+(r.height-h)/2,innerHeight*.25)),width:w,height:h}:{left:(vw-w)/2,top:innerHeight*.09,width:w,height:h};
+  return r?{left:Math.max(24,Math.min(r.left,vw-24-w)),top:Math.max(16,Math.min(r.top+(r.height-h)/2,innerHeight*.25)),width:w,height:h}:{left:(vw-w)/2,top:innerHeight*.09,width:w,height:h};
 }
 function openSearch(from){
   if(!gsStaff())return;
   const ov=document.getElementById('gs-ov'), pill=ov.querySelector('.gs-pill'), pan=ov.querySelector('.gs-panel'), inp=document.getElementById('gs-in');
   if(ov.classList.contains('open')&&!ov.classList.contains('shut'))return;
   if(gsAnim){gsAnim.onfinish=null;gsAnim.cancel();gsAnim=null;}
-  if(gsFrom)gsFrom.classList.remove('gs-hid');
+  if(gsFrom){gsFrom.classList.remove('gs-hid');gsDrop();}
   gsFrom=from||null; const f=gsRect(from), t=gsTarget(f); closeMobSb();
   document.getElementById('gs-opt').innerHTML=`<span>Report</span><select aria-label="Report period" onchange="RP.days=+this.value">${RP_PERIODS.map(([v,l])=>`<option value="${v}" ${RP.days===v?'selected':''}>${l}</option>`).join('')}</select>
     <select aria-label="Report language" onchange="RP.lang=this.value"><option value="en" ${RP.lang==='en'?'selected':''}>English</option><option value="ar" ${RP.lang==='ar'?'selected':''}>العربية</option></select>`;
   inp.value=''; gsSeen=new Set(); ov.classList.remove('shut'); ov.classList.add('open');
   Object.assign(pill.style,gsPlace(t)); Object.assign(pan.style,{left:t.left+'px',top:t.top+t.height+10+'px',width:t.width+'px'}); ov.style.setProperty('--gst',t.top+t.height+22+'px');
   gsW=ov.offsetWidth; gsFit(); gsRender(); inp.focus({preventScroll:true}); // same tap, so phones open the keyboard
-  if(from)from.classList.add('gs-hid');
+  if(from){from.classList.add('gs-hid');const h=from.closest('.ph');if(h)h.classList.add('gs-lift');} // the page title rises out of the way
   if(!gsCalm()){
     const s=f||{left:t.left+t.width/2-27,top:t.top,width:54,height:54};
-    gsAnim=pill.animate([gsPlace(s),gsPlace(t)],{duration:620,easing:GS_EASE});
+    const vw=document.documentElement.clientWidth, over=Math.min(t.width*1.045,vw-t.left-4); // a small overshoot, then it settles
+    gsAnim=pill.animate([
+      {...gsPlace(s),easing:'cubic-bezier(.4,0,.6,1)'},
+      {...gsPlace({left:s.left+3,top:s.top+3,width:s.height-6,height:s.height-6}),offset:.13,easing:'cubic-bezier(.2,.8,.25,1)'},
+      {...gsPlace({left:t.left,top:t.top,width:over,height:t.height}),offset:.68,easing:'cubic-bezier(.45,0,.35,1)'},
+      gsPlace(t)],{duration:760});
   }
 }
+function gsDrop(){document.querySelectorAll('.gs-lift').forEach(e=>e.classList.remove('gs-lift'));}
 function closeSearch(fast){ // shrinks back into the round button; fast = a result was picked
   const ov=document.getElementById('gs-ov'); if(!ov||!ov.classList.contains('open')||ov.classList.contains('shut'))return;
   const pill=ov.querySelector('.gs-pill'), from=gsFrom, now=pill.getBoundingClientRect(), to=fast===true?null:gsRect(from);
   if(gsAnim){gsAnim.onfinish=null;gsAnim.cancel();gsAnim=null;}
-  document.getElementById('gs-in').blur(); ov.classList.add('shut');
+  document.getElementById('gs-in').blur(); ov.classList.add('shut'); gsDrop();
   const done=()=>{gsAnim=null;ov.classList.remove('open','shut');if(from){from.classList.remove('gs-hid');if(to)from.focus({preventScroll:true});}};
   if(!to||gsCalm()){done();return;}
-  gsAnim=pill.animate([gsPlace(now),gsPlace({left:to.right-50,top:to.top,width:to.height,height:to.height,...(to.width<=60?{left:to.left}:{left:to.right-to.height})})],{duration:460,easing:GS_EASE,fill:'forwards'});
+  gsAnim=pill.animate([gsPlace(now),gsPlace({left:to.left,top:to.top,width:to.height,height:to.height})],{duration:460,easing:GS_EASE,fill:'forwards'});
   gsAnim.onfinish=()=>{const a=gsAnim;done();if(a)a.cancel();};
 }
 function gsFit(){const ov=document.getElementById('gs-ov'),v=window.visualViewport;if(ov&&ov.classList.contains('open')&&v)ov.style.setProperty('--gsh',v.height+'px');} // stay above the phone keyboard
@@ -139,7 +145,7 @@ function buildSearch(){
   if(document.getElementById('gs-ov'))return;
   const ov=document.createElement('div'); ov.id='gs-ov'; ov.onkeydown=gsKey; ov.onclick=e=>{if(e.target===ov)closeSearch();};
   ov.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Search">
-    <div class="gs-pill"><div class="gs-in">${GS_ICON}<div class="gs-fld"><span class="gs-ph" aria-hidden="true">Search <span class="gs-roll"><span><i>students</i><i>lessons</i><i>groups</i><i>sessions</i><i>students</i></span></span></span>
+    <div class="gs-pill"><div class="gs-in"><i class="gs-shine" aria-hidden="true"></i>${GS_ICON}<div class="gs-fld"><span class="gs-ph" aria-hidden="true">Search <span class="gs-roll"><span><i>students</i><i>lessons</i><i>groups</i><i>sessions</i><i>students</i></span></span></span>
       <input type="text" id="gs-in" role="combobox" aria-expanded="true" aria-controls="gs-out" aria-label="Search by name, ID, phone or lesson" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" oninput="gsRender()"></div>
       <button type="button" id="gs-x" onclick="gsClear()" aria-label="Close search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
     <div class="gs-panel"><div id="gs-opt" hidden></div><div id="gs-out" role="listbox" aria-label="Results"></div></div></div>`;
