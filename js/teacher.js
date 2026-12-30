@@ -111,6 +111,7 @@ function grantState(st,n,cid){
   if(h==='one')return{on:1,hand:1,t:'Opened by you'};
   if(h==='all')return{on:1,t:'Opened for the group'};
   if(inPlan(n)){
+    if(moneyLocked())return{on:0,t:'Payments locked'};
     if(isPaid(st.id,+n)&&taught(n))return{on:1,t:'Paid'};
     if(f&&(byHand(f)||isPaid(st.id,f)&&taught(f)))return{on:1,t:'Included with Lesson '+f};
   }
@@ -416,6 +417,7 @@ function saveStudent(){
   const eid0=document.getElementById('m-add-student')._eid;
   if(!eid0&&pw.length<6){toast2('Password required (min 6 characters)');return;}
   if(pw&&pw.length<6){toast2('Password must be at least 6 characters');return;}
+  if(eid0&&id!==eid0&&moneyLocked()){toast2('Unlock payments before changing a Student ID');return;}
   if(eid0&&id!==eid0&&!pw){toast2('Enter a new password when changing the Student ID');return;}
   const fee=document.getElementById('st-fee').value;
 const group=document.getElementById('st-grp').value;
@@ -470,7 +472,7 @@ function openStuView(sid){
       <div class="stv-att"><div class="prw"><div class="prb pr-g" style="width:${Math.round(att/LESSONS.length*100)}%"></div></div>
         <div class="stv-sub">${att} / ${LESSONS.length} sessions attended</div></div>
       <div class="stv-rows">
-        ${row('Total paid',`<b style="color:${paid>=fee&&fee>0?'var(--green)':paid>0?'var(--amber)':'var(--red)'}">${paid.toLocaleString()}${fee>0?' / '+fee.toLocaleString():''} EGP</b>`)}
+        ${moneyLocked()?'':row('Total paid',`<b style="color:${paid>=fee&&fee>0?'var(--green)':paid>0?'var(--amber)':'var(--red)'}">${paid.toLocaleString()}${fee>0?' / '+fee.toLocaleString():''} EGP</b>`)}
         ${row('SAT date',`<span style="color:var(--gold)">${esc(satL)}</span>`)}
         ${row('Phone',esc(s.phone)||'—')}
         ${row('Parent',`${esc([s.parentName,s.parentPhone].filter(Boolean).join(' · '))||'—'}${s.parentPhone?` <a href="tel:${esc(s.parentPhone)}" title="Call">📞</a> <a href="https://wa.me/${waNumber(s.parentPhone)}" target="_blank" rel="noopener" title="WhatsApp">💬</a>`:''}`)}
@@ -480,7 +482,7 @@ function openStuView(sid){
       ${s.notes?`<div class="stv-notes">${esc(s.notes)}</div>`:''}
     </div>
     <div class="stv-main">
-      <div class="stv-h">Payment history${pays.length?` <span>(${pays.length})</span>`:''}</div>
+      ${moneyLocked()?'':`<div class="stv-h">Payment history${pays.length?` <span>(${pays.length})</span>`:''}</div>
       ${pays.length?
         `<div class="stv-pays"><table class="tbl"><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Lesson</th><th>Note</th><th></th></tr></thead><tbody>
         ${pays.map(p=>`<tr>
@@ -489,7 +491,7 @@ function openStuView(sid){
           <td>${esc(p.method||'—')}</td><td>${payLessonSel(p)}</td><td>${esc(p.note)}</td>
           <td><button class="btn bxs bd" onclick="delPay('${p.id}','${sid}')">Del</button></td>
         </tr>`).join('')}</tbody></table></div>`:
-        '<div class="stv-pays stv-none">No payments recorded</div>'}
+        '<div class="stv-pays stv-none">No payments recorded</div>'}`}
       ${reportPanel(s)}
     </div>`;
   if(oldTop) body.querySelector('.stv-pays').scrollTop=oldTop;
@@ -579,6 +581,7 @@ function switchPayTab(t,el){
 }
 
 function renderPaymentsAdmin(){
+  renderPayLock(); if(moneyLocked())return;
   renderPayRequests();
   document.getElementById('pay-history-tab').style.display='none';
   document.getElementById('pay-summary-tab').style.display='none';
@@ -751,6 +754,7 @@ function setIncome(k,v,final){
 }
 
 function openPayModal(sid){
+  if(moneyLocked())return openMoneyLock();
   const sel=document.getElementById('pay-stu');
   const opt=s=>`<option value="${s.id}">${esc(s.name)} (${s.id})</option>`, past=pastStudents();
   sel.innerHTML=enrolled().map(opt).join('')+(past.length?`<optgroup label="Past students">${past.map(opt).join('')}</optgroup>`:'');
@@ -891,7 +895,7 @@ function renderClassesList(){
       return`<tr><td><input type="text" value="${esc(c.name)}" onchange="updClass('${c.id}','name',this.value)"></td>
       <td>G${esc(c.grade)}</td>
       <td><select onchange="updClass('${c.id}','satDate',this.value)"><option value="">Not set</option>${SAT_DATES.map(x=>`<option value="${x.d}" ${x.d===c.satDate?'selected':''}>${x.l}</option>`).join('')}</select></td>
-      <td>${n} / ${rateCard().max||8}<div style="font-size:11px;color:var(--text3)">${rateFor(gPriceSize(c.id))} EGP each</div></td><td>${d}/${LESSONS.length}</td>
+      <td>${n} / ${rateCard().max||8}<div class="m-only" style="font-size:11px;color:var(--text3)">${rateFor(gPriceSize(c.id))} EGP each</div></td><td>${d}/${LESSONS.length}</td>
       <td><button class="btn bxs bd" onclick="delClass('${c.id}')">Del</button></td></tr>`;}).join('')}</tbody></table>`
     :'<div class="empty" style="padding:14px">No groups yet</div>';
 }

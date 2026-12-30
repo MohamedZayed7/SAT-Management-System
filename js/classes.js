@@ -129,7 +129,7 @@ function renderGroups(){
       <div class="fg"><label class="fl">When the group is full</label><select onchange="updClass('${c.id}','whenFull',this.value)">
         <option value="offer" ${(c.whenFull||'offer')==='offer'?'selected':''}>Offer to create the next group</option><option value="warn" ${c.whenFull==='warn'?'selected':''}>Warn, but allow</option><option value="block" ${c.whenFull==='block'?'selected':''}>Don't allow</option></select></div>`}
     </div>
-    <div class="fg3">
+    <div class="fg3 m-only">
       <div class="fg"><label class="fl">Price</label><select onchange="updClass('${c.id}','priceMode',this.value);renderGroups()">
         <option value="rate" ${(c.priceMode||'rate')==='rate'?'selected':''}>Rate card (by group size)</option><option value="fixed" ${c.priceMode==='fixed'?'selected':''}>Fixed price per session</option>
         ${tmp?`<option value="host" ${c.priceMode==='host'?'selected':''}>Same as the group they join</option>`:''}</select></div>
@@ -137,10 +137,10 @@ function renderGroups(){
       <div class="fg" style="align-self:end;font-size:12px;color:var(--accent);padding-bottom:10px">${esc(gPriceLabel(c))}</div>
     </div>
     <div class="st" style="margin:6px 0 8px">Students (${mem.length}${tmp?'':' / '+gMax(c)})</div>
-    ${mem.length?`<table class="tbl"><thead><tr><th>Name</th><th>ID</th><th>Login</th>${tmp?'<th>Attends</th><th>Lessons</th>':''}<th>Price</th><th>Move to</th></tr></thead><tbody>
+    ${mem.length?`<table class="tbl"><thead><tr><th>Name</th><th>ID</th><th>Login</th>${tmp?'<th>Attends</th><th>Lessons</th>':''}<th class="m-only">Price</th><th>Move to</th></tr></thead><tbody>
       ${mem.map(s=>`<tr><td style="font-weight:600">${esc(s.name)}</td><td>${esc(s.id)}</td><td>${actBadge(s.id)}</td>
         ${tmp?`<td>${s.hostClassId?esc(clsName(s.hostClassId)):'Own sessions'}</td><td>${(s.allowedLessons||[]).length?esc(fmtLessons(s.allowedLessons)):'All'}</td>`:''}
-        <td>${+s.price?(+s.price)+' EGP (custom)':'Group price'}</td>
+        <td class="m-only">${+s.price?(+s.price)+' EGP (custom)':'Group price'}</td>
         <td><select style="width:auto" onchange="moveStudent('${s.id}',this.value)"><option value="">—</option>${classes.filter(x=>x.id!==c.id).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></td></tr>`).join('')}
     </tbody></table>`:`<div class="empty" style="padding:16px">${past.length?'No enrolled students':'No students yet'}</div>`}
     ${past.length?`<div class="st" style="margin:16px 0 8px">Past students (${past.length})</div>
@@ -238,7 +238,7 @@ const AUTO_ATT_PAY_DAYS=30;         // an older payment belongs to an earlier gr
 function paidForSession(sid,x){const n=+x.lessonNum, d0=sessStart(x); if(!n||!d0)return false;
   return payments.some(p=>p.studentId===sid&&+p.amount>0&&p.approved!==false&&!p.extraId&&+p.lesson===n&&p.date&&(d0-new Date(p.date+'T00:00'))/864e5<=AUTO_ATT_PAY_DAYS);}
 function autoAttend(loading){
-  if(CR!=='teacher'||!TOKEN)return; const now=Date.now(), todo=[];
+  if(CR!=='teacher'||!TOKEN||moneyLocked())return; const now=Date.now(), todo=[];
   sessions.forEach(x=>{const d0=sessStart(x); if(!+x.lessonNum||!d0||x.date<AUTO_ATT_FROM)return;
     const rec=sessRecords[x.id]||{}, aud=new Set(sessAudience(x).map(s=>s.id));
     new Set([...aud,...Object.keys(rec)]).forEach(sid=>{const r=rec[sid]||{}, due=+d0<=now&&aud.has(sid)&&paidForSession(sid,x);
@@ -295,7 +295,7 @@ function attCopyHw(){const x=sessions.find(y=>y.id===attSessId); const u=x&&(les
   const ok=()=>toast2('Homework link copied');
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(u).then(ok,()=>prompt('Copy the homework link:',u));else prompt('Copy the homework link:',u);}
 function srRow(st,r,mx,other){const a=r.a||(st.attendance&&st.attendance[(sessions.find(y=>y.id===attSessId)||{}).lessonNum]?'P':'');
-  return `<div class="sr-row" data-sid="${esc(st.id)}"><div style="flex:1;min-width:0;font-weight:500">${esc(st.name.split(' ').slice(0,2).join(' '))} <span style="font-size:11px;color:var(--text3)">${esc(st.id)}</span>${st.past?' '+pastBadge(st):other?' <span style="font-size:11px;color:var(--amber)">(other group)</span>':''}${r.auto?'<span class="sr-auto">Paid · marked automatically</span>':''}</div>
+  return `<div class="sr-row" data-sid="${esc(st.id)}"><div style="flex:1;min-width:0;font-weight:500">${esc(st.name.split(' ').slice(0,2).join(' '))} <span style="font-size:11px;color:var(--text3)">${esc(st.id)}</span>${st.past?' '+pastBadge(st):other?' <span style="font-size:11px;color:var(--amber)">(other group)</span>':''}${r.auto?`<span class="sr-auto">${moneyLocked()?'Marked':'Paid · marked'} automatically</span>`:''}</div>
     <div class="seg seg3"><span data-v="P" class="${a==='P'?'on':''}" onclick="srSet(this,'P')">Present</span><span data-v="L" class="${a==='L'?'on':''}" onclick="srSet(this,'L')">Late</span><span data-v="A" class="${a==='A'?'on':''}" onclick="srSet(this,'A')">Absent</span></div>
     <input type="number" min="0" max="${+r.max||mx}" step="0.5" class="sr-hw" value="${esc(r.hw??'')}" ${r.max?`data-max="${+r.max}"`:''} placeholder="HW" onchange="attSave()"></div>`;}
 function attCount(){const rows=[...document.querySelectorAll('#sr-list .sr-row')];const m=rows.filter(r=>r.querySelector('.seg .on')).length;
@@ -614,7 +614,7 @@ function loadSettings(){
   document.getElementById('pay-instr-s').value=settings.payInstr||'';
 }
 function saveSett(){
-  if(CR!=='teacher')return; // only the owner/teacher edits payment settings
+  if(CR!=='teacher'||moneyLocked())return; // only the owner/teacher edits payment settings
   settings.instapay=document.getElementById('ip-num')?.value||'';
   settings.w1=document.getElementById('ip-w1')?.value||'';
   settings.w2=document.getElementById('ip-w2')?.value||'';
@@ -624,7 +624,7 @@ function saveSett(){
   sv('settings',settings);
 }
 function renderSettings(){
-  loadSettings(); renderBrandCard();
+  loadSettings(); renderBrandCard(); renderMoneyLockCard();
   document.getElementById('ta-list').innerHTML=teachers.map(a=>`
     <div style="padding:8px 0;border-bottom:1px solid var(--border)">
       <div style="display:flex;align-items:center;gap:10px">

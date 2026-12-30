@@ -67,7 +67,11 @@ const K='mz4_';
 function _lsSet(k,v){try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}}
 function _lsGet(k,d){try{const v=localStorage.getItem(K+k);return v!==null?JSON.parse(v):d}catch(e){return d}}
 // Teacher's "hide balance" switch (kept on this device only): masks money totals, e.g. while screen-sharing
-function balHidden(){return _lsGet('hidebal',false)===true}
+function balHidden(){return moneyLocked()||_lsGet('hidebal',false)===true}
+// Money lock: with a code set, the server leaves every amount out until the code is typed on this device
+let MLOCK='none';   // 'none' = no code set · 'locked' · 'open' = code typed on this device
+function moneyLocked(){return MLOCK==='locked'}
+const LOCK_SVG='<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
 function money(n){return balHidden()?'••••••':(+n||0).toLocaleString()}
 // Money by month (Cairo time). Payment dates are 'YYYY-MM-DD'; the month key is 'YYYY-MM'.
 function cairoMonth(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit'}).format(new Date()).slice(0,7)}catch(e){return new Date().toISOString().slice(0,7)}}
@@ -77,8 +81,8 @@ function otherTotal(){return Object.values(income||{}).reduce((a,v)=>a+(+v||0),0
 function earnedTotal(){return payments.reduce((s,p)=>s+(+p.amount||0),0)+otherTotal()}
 function earnedMonth(k){return (paidByMonth()[k]||0)+otherIncome(k)}
 function paidByMonth(){const o={};payments.forEach(p=>{const k=/^\d{4}-\d{2}/.test(p.date||'')?p.date.slice(0,7):'';if(!k)return;o[k]=(o[k]||0)+(+p.amount||0)});return o}
-function balEye(){return`<button class="bal-eye" type="button" onclick="event.stopPropagation();toggleBal()" title="${balHidden()?'Show amounts':'Hide amounts'}" aria-label="${balHidden()?'Show amounts':'Hide amounts'}">${balHidden()?'<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.2A9.8 9.8 0 0112 5c5 0 9 4.5 10 7-.4 1-1.3 2.4-2.6 3.7M6.6 6.6C4.4 8 2.8 10.2 2 12c1 2.5 5 7 10 7 1.8 0 3.5-.6 4.9-1.5"/></svg>':'<svg viewBox="0 0 24 24"><path d="M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'}</button>`}
-function toggleBal(){_lsSet('hidebal',!balHidden());if(typeof renderDashboard==='function'&&document.getElementById('dash-stats-row'))renderDashboard();const ps=document.getElementById('pay-summary-tab');if(ps&&ps.innerHTML&&typeof renderPaySummary==='function')renderPaySummary();}
+function balEye(){if(moneyLocked())return`<button class="bal-eye" type="button" onclick="event.stopPropagation();openMoneyLock()" title="Locked: enter the code" aria-label="Locked: enter the code">${LOCK_SVG}</button>`;return`<button class="bal-eye" type="button" onclick="event.stopPropagation();toggleBal()" title="${balHidden()?'Show amounts':'Hide amounts'}" aria-label="${balHidden()?'Show amounts':'Hide amounts'}">${balHidden()?'<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.2A9.8 9.8 0 0112 5c5 0 9 4.5 10 7-.4 1-1.3 2.4-2.6 3.7M6.6 6.6C4.4 8 2.8 10.2 2 12c1 2.5 5 7 10 7 1.8 0 3.5-.6 4.9-1.5"/></svg>':'<svg viewBox="0 0 24 24"><path d="M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'}</button>`}
+function toggleBal(){if(moneyLocked())return openMoneyLock();_lsSet('hidebal',!balHidden());if(typeof renderDashboard==='function'&&document.getElementById('dash-stats-row'))renderDashboard();const ps=document.getElementById('pay-summary-tab');if(ps&&ps.innerHTML&&typeof renderPaySummary==='function')renderPaySummary();}
 try{Object.keys(localStorage).filter(x=>x.startsWith(K)&&![K+'token',K+'theme',K+'brand',K+'lang',K+'mode',K+'ptoks',K+'pcur',K+'hidebal'].includes(x)).forEach(x=>localStorage.removeItem(x));}catch(e){} // wipe old caches (they held passwords)
 let TOKEN=_lsGet('token',null), RT_OK=false;
 function ld(k,d){return d;}
@@ -111,23 +115,27 @@ async function _rpc(fn,args){
   if(res.error&&/not_logged_in/.test(res.error.message||'')&&CU){toast2('Your login expired — please sign in again');logout();}
   return res;
 }
-const _lastSave={}, _pendSave={}, _saveT={};
+const _lastSave={}, _pendSave={}, _saveT={}; let _inSave=0;
 // sv(): save one data key on the server (staff only). Rapid edits are grouped into one save.
 function sv(k,v){
   if(k==='session'||k==='payRequests') return;
   if(CR==='student'||!TOKEN) return;
+  if(moneyLocked()&&(k==='payments'||k==='income')) return; // this device never received them
   _pendSave[k]=JSON.parse(JSON.stringify(v)); _lastSave[k]=Date.now();
   clearTimeout(_saveT[k]); _saveT[k]=setTimeout(()=>_flushSave(k),450);
   if(k==='payments'||k==='sessions')setTimeout(autoAttend,0);
 }
 function _flushSave(k){
-  if(!(k in _pendSave))return; const val=_pendSave[k]; delete _pendSave[k]; _lastSave[k]=Date.now();
+  if(!(k in _pendSave))return; const val=_pendSave[k]; delete _pendSave[k]; _lastSave[k]=Date.now(); _inSave++;
   rpc('app_save',{p_token:TOKEN,p_key:k,p_value:val}).then(({error})=>{
-    _lastSave[k]=Date.now();
+    _inSave--; _lastSave[k]=Date.now();
     if(error){console.warn('save',k,error.message);_pendSave[k]=_pendSave[k]||val;
       toast2(navigator.onLine?'Save failed — retrying when connection is back':'No internet — your change will save when you reconnect');}
   });
 }
+// Edits made while payments are locked carry no prices. They must reach the server before the lock opens,
+// because only then does the server put the hidden prices back.
+async function savesDone(){flushAllSaves();for(let i=0;_inSave&&i<80;i++)await new Promise(r=>setTimeout(r,100));return !_inSave&&!Object.keys(_pendSave).length;}
 function flushAllSaves(){Object.keys(_pendSave).forEach(k=>{clearTimeout(_saveT[k]);_flushSave(k);});}
 addEventListener('pagehide',flushAllSaves);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushAllSaves();});
@@ -174,8 +182,10 @@ function compressImage(file){
 // Load all app data the logged-in user is allowed to see
 async function loadAllFromDB(){
   if(!TOKEN)return false;
+  if(moneyLocked()&&!await savesDone())return false;
   const {data:m,error}=await rpc('app_load_v2',{p_token:TOKEN});
   if(error||!m){console.warn('DB load:',error&&error.message);return false;}
+  if(moneyLocked()&&m.moneyLock!=='locked')['students','classes','settings','notifications'].forEach(k=>{clearTimeout(_saveT[k]);delete _pendSave[k];});
   students=m.students||[]; teachers=m.teachers||[];
   if(m.lessons)LESSONS=m.lessons; if(m.quizzes)QUIZZES=m.quizzes;
   lessonData=m.lessonData||{}; quizData=m.quizData||{};
@@ -183,6 +193,7 @@ async function loadAllFromDB(){
   settings=m.settings||settings; if(m.faqData)faqData=m.faqData;
   extras=m.extras||[]; tests=m.tests||null; testScores=m.testScores||{}; sessRecords=m.sessRecords||{};
   classes=m.classes||[]; classProgress=m.classProgress||{}; lessonGrants=m.lessonGrants||{}; myRate=m.myRate||null; income=(m.income&&typeof m.income==='object')?m.income:{};
+  setMoneyLock(CR==='student'?'none':m.moneyLock||'none');
   await Promise.all([loadBB(),loadActivity()]);
   try{autoAttend(true);}catch(e){console.warn('auto attendance',e);}
   // keep CU pointing at the fresh record
@@ -208,7 +219,7 @@ function handleChange(payload){
   _syncKeys.add(k); clearTimeout(_syncT);
   _syncT=setTimeout(async()=>{
     const ks=[..._syncKeys]; _syncKeys.clear();
-    if(ks.includes('pay_requests'))await loadPayRequests();
+    if(ks.includes('pay_requests')||ks.includes('money_lock'))await loadPayRequests();
     if(ks.includes('bb_results'))await loadBB();
     if(ks.some(x=>x!=='pay_requests'&&x!=='bb_results'))await loadAllFromDB();
     rerenderCurrent();
@@ -492,7 +503,7 @@ function logout(){
   if(TOKEN&&DB)DB.rpc('logout',{p_token:TOKEN}).then(()=>{},()=>{});
   if(window.closeSearch)closeSearch();
   TOKEN=null; _lsSet('token',null); CU=null; CR=null;
-  students=[];teachers=[];payments=[];payRequests=[];notifications=[];income={}; document.body.dataset.role=''; // clear data from memory
+  students=[];teachers=[];payments=[];payRequests=[];notifications=[];income={}; setMoneyLock('none'); document.body.dataset.role=''; // clear data from memory
   document.getElementById('app').style.display='none';
   document.getElementById('login-screen').style.display='flex';
   document.getElementById('lu').value=''; document.getElementById('lp').value='';

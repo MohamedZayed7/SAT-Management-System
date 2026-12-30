@@ -81,7 +81,7 @@ function renderBrandCard(){
       <label class="sw" title="Custom colour" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);position:relative;overflow:hidden"><input type="color" value="${esc(b.accent||'#c9a84c')}" onchange="setBrand('accent',this.value)" style="opacity:0;position:absolute;inset:0;cursor:pointer"></label></div></div>
     <div class="fg"><label class="fl">Default theme for everyone (each person can still switch)</label>
       <div class="seg" style="max-width:260px"><span class="${b.theme!=='light'?'on':''}" onclick="setBrand('theme','dark')">Dark</span><span class="${b.theme==='light'?'on':''}" onclick="setBrand('theme','light')">Light</span></div></div>
-    <hr class="d">
+    <div class="m-only"><hr class="d">
     <div class="st" style="margin-bottom:10px">Rate card <span style="font-size:11px;color:var(--text3);font-weight:400">— teacher only, students see just their price</span></div>
     <table class="tbl"><thead><tr><th>Students in group</th><th>Price per session (EGP)</th><th></th></tr></thead><tbody>
     ${rc.tiers.map((t,i)=>`<tr><td><input type="number" min="1" value="${t.from}" style="width:60px" onchange="setTier(${i},'from',this.value)"> – <input type="number" min="1" value="${t.to}" style="width:60px" onchange="setTier(${i},'to',this.value)"></td>
@@ -90,12 +90,73 @@ function renderBrandCard(){
     <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap">
       <button class="btn bsm" onclick="addTier()">+ Add tier</button>
       <span style="font-size:12px;color:var(--text2)">Max students per group</span><input type="number" min="1" value="${rc.max||8}" style="width:70px" onchange="rateCard().max=+this.value;sv('settings',settings);toast2('Saved')">
-    </div>`;
+    </div></div>`;
 }
 function setBrand(k,v){if(!settings.brand)settings.brand={...getBrand()};settings.brand[k]=v;if(k==='theme')_lsSet('theme',null);sv('settings',settings);applyBrand(settings.brand);renderBrandCard();toast2('Saved');}
 function setTier(i,f,v){rateCard().tiers[i][f]=+v;sv('settings',settings);toast2('Saved');}
 function addTier(){rateCard().tiers.push({from:1,to:1,price:600});sv('settings',settings);renderBrandCard();}
 function delTier(i){rateCard().tiers.splice(i,1);sv('settings',settings);renderBrandCard();}
+
+// ═══════════════════════════════════════════════════
+// MONEY LOCK (the code is checked on the server; while locked, no amount reaches this device)
+// ═══════════════════════════════════════════════════
+function setMoneyLock(st){
+  const was=MLOCK; MLOCK=st; document.body.dataset.mlock=st;
+  if(was===st||!CU||CR==='student')return;
+  loadSettings();   // payment-detail boxes: emptied when locked, filled again when unlocked
+  if(st==='locked'){ // leave nothing behind on pages that were already drawn
+    ['pay-requests-tab','pay-history-tab','pay-summary-tab','stu-view-body'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML='';});
+    ['m-stu-view','m-pay','m-add-student'].forEach(closeModal);
+  }
+}
+const LOCK_ERR={too_short:'Use at least 4 characters.',already_set:'A code is already set.'};
+async function moneyLockCall(action,code){
+  if(!await savesDone())return 'Your last change is not saved yet. Check your internet and try again.';
+  const {data,error}=await withBusy('Checking…',()=>rpc('money_lock',{p_token:TOKEN,p_action:action,p_code:code||null}));
+  if(error||!data)return 'Could not connect. Try again.';
+  if(data.error==='wrong')return data.left?'Wrong code. '+data.left+(data.left===1?' try':' tries')+' left.':'Wrong code. Wait 15 minutes, then try again.';
+  if(data.error==='wait')return 'Too many wrong codes. Try again in '+Math.ceil(data.seconds/60)+' min.';
+  if(data.error)return LOCK_ERR[data.error]||'Something went wrong.';
+  await Promise.all([loadAllFromDB(),loadPayRequests()]); closeModal('m-mlock'); document.activeElement&&document.activeElement.blur(); rerenderCurrent(); return '';
+}
+let mlAction='unlock';
+function openMoneyLock(action){
+  if(CR!=='teacher')return; mlAction=action||'unlock'; const rm=mlAction==='remove';
+  document.getElementById('ml-t').textContent=rm?'Remove the code':'Payments are locked';
+  document.getElementById('ml-s').textContent=rm?'Payments will show on every device again, without a code.':'Enter the code to show payments and earnings on this device.';
+  document.getElementById('ml-go').textContent=rm?'Remove code':'Unlock';
+  const i=document.getElementById('ml-code'); i.value=''; document.getElementById('ml-err').textContent='';
+  openModal('m-mlock'); setTimeout(()=>i.focus(),60);
+}
+async function submitMoneyLock(e){
+  e.preventDefault(); const i=document.getElementById('ml-code'), er=document.getElementById('ml-err'), b=document.getElementById('ml-go');
+  if(!i.value||b.disabled)return; b.disabled=true; er.textContent='';
+  try{const m=await moneyLockCall(mlAction,i.value); if(m){er.textContent=m;i.value='';i.focus();}else toast2(mlAction==='remove'?'Code removed':'Unlocked on this device');}finally{b.disabled=false;}
+}
+async function setMoneyCode(){
+  const a=document.getElementById('mlc-1').value,b=document.getElementById('mlc-2').value,er=document.getElementById('mlc-err');
+  if(a.length<4){er.textContent=LOCK_ERR.too_short;return;}
+  if(a!==b){er.textContent='The two codes are not the same.';return;}
+  const m=await moneyLockCall('set',a); if(m)er.textContent=m; else toast2('Payments are now locked');
+}
+async function lockMoneyNow(){const m=await moneyLockCall('lock'); toast2(m||'Locked on every device');}
+function renderPayLock(){
+  const el=document.getElementById('pay-lock'); if(!el)return;
+  el.innerHTML=moneyLocked()?`<div class="card cp mlk"><div class="mlk-ic">${LOCK_SVG}</div><div class="st">Payments are locked</div>
+    <div class="mlk-s">Enter the code to see payments and earnings.</div><button class="btn bw" onclick="openMoneyLock()">Enter code</button></div>`:'';
+}
+function renderMoneyLockCard(){
+  const el=document.getElementById('mlock-card'); if(!el)return;
+  if(CR!=='teacher'){el.style.display='none';return;}
+  const code=(id,l)=>`<div class="fg"><label class="fl" for="${id}">${l}</label><input type="text" class="codein" id="${id}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40"></div>`;
+  el.innerHTML=`<div class="st mlk-h">${LOCK_SVG} Payments lock</div>`+(
+    MLOCK==='none'?`<div class="mlk-s">Hides your earnings, payments and prices behind a code on every device. Student accounts don't change.</div>
+      <div class="fg2">${code('mlc-1','New code')}${code('mlc-2','Repeat the code')}</div><div class="mlk-err" id="mlc-err" role="alert"></div>
+      <button class="btn bw" onclick="setMoneyCode()">Lock payments</button>`
+    :MLOCK==='locked'?`<div class="mlk-s">Locked. Earnings, payments and prices are hidden.</div><button class="btn bw" onclick="openMoneyLock()">Enter code</button>`
+    :`<div class="mlk-s">Unlocked on this device only. Other devices still need the code.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn bw" onclick="lockMoneyNow()">Lock now</button><button class="btn" onclick="openMoneyLock('remove')">Remove code</button></div>`);
+}
 
 // ═══════════════════════════════════════════════════
 // STUDENT LOGIN SHARING (auto ID/password + WhatsApp)
