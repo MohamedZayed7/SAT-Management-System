@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&family=Yellowtail&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/css/app.css?v=15">
+<link rel="stylesheet" href="/css/app.css?v=16">
 <link rel="stylesheet" href="/css/theme.css?v=1">
 <!-- Supabase JS v2 -->
 <link rel="preconnect" href="https://esgebnchiaqwmdbpdrdj.supabase.co" crossorigin>
@@ -299,10 +299,11 @@
 <div class="page t-only" id="page-payments-admin">
   <div class="ph">
     <div><div class="ph-t">Payments</div><div class="ph-s">Review payment screenshots · record payments · track balances</div></div>
-    <button class="btn bw" onclick="openPayModal(null)">+ Record payment</button>
+    <button class="btn bw m-only" onclick="openPayModal(null)">+ Record payment</button>
   </div>
   <div class="pb3">
-    <div class="itabs">
+    <div id="pay-lock"></div>
+    <div class="itabs m-only">
       <div class="itab active" onclick="switchPayTab('requests',this)">Pending screenshots <span id="req-count-badge" class="bge br" style="margin-left:4px;display:none"></span></div>
       <div class="itab" onclick="switchPayTab('history',this)">Payment history</div>
       <div class="itab" onclick="switchPayTab('summary',this)">Summary</div>
@@ -338,6 +339,7 @@
   <div class="pb3">
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;max-width:900px">
       <div>
+        <div class="card cp" id="mlock-card" style="margin-bottom:14px"></div>
         <div class="card cp" style="margin-bottom:14px">
           <div class="st" style="margin-bottom:14px">Teacher accounts</div>
           <div id="ta-list"></div>
@@ -353,7 +355,7 @@
       </div>
       <div>
       <div class="card cp" id="brand-card" style="margin-bottom:14px"></div>
-      <div class="card cp">
+      <div class="card cp m-only">
         <div class="st" style="margin-bottom:14px">Payment details (displayed to students)</div>
         <div class="fg"><label class="fl">Instapay number / name</label><input type="text" id="ip-num" placeholder="01X XXXX XXXX — Mohamed Zayed" onchange="saveSett()"></div>
         <div class="fg"><label class="fl">Wallet 1 (Vodafone / Orange etc.)</label><input type="text" id="ip-w1" placeholder="01X XXXX XXXX — Vodafone Cash" onchange="saveSett()"></div>
@@ -468,7 +470,7 @@
  <div class="fg3">
     <div class="fg"><label class="fl">Grade <span style="color:var(--red)">*</span></label>
       <select id="st-grade"><option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option></select></div>
-    <div class="fg"><label class="fl">Total course fee (EGP)</label><input type="number" id="st-fee" placeholder="0" min="0"></div>
+    <div class="fg m-only"><label class="fl">Total course fee (EGP)</label><input type="number" id="st-fee" placeholder="0" min="0"></div>
     <div class="fg"><label class="fl">SAT exam date</label>
       <select id="st-sat" onchange="document.getElementById('st-sat-cw').style.display=this.value==='custom'?'block':'none'">
         <option value="">Not selected</option>
@@ -499,7 +501,7 @@
     <div class="fg"><label class="fl">Parent phone (WhatsApp)</label><input type="tel" id="st-pphone" placeholder="010 XXXX XXXX"></div>
   </div>
   <div class="fg"><label class="fl">Note for parents <span style="font-size:11px;color:var(--text3)">shown on the parent page — write in English or Arabic</span></label><textarea id="st-pnote" style="min-height:54px" placeholder="e.g. Improving fast in algebra — please make sure homework is done before Tuesday."></textarea></div>
-  <div class="fg"><label class="fl">Custom price per session (EGP) <span style="font-size:11px;color:var(--text3)">optional — overrides the group price</span></label><input type="number" id="st-price" min="0" placeholder="Group price"></div>
+  <div class="fg m-only"><label class="fl">Custom price per session (EGP) <span style="font-size:11px;color:var(--text3)">optional — overrides the group price</span></label><input type="number" id="st-price" min="0" placeholder="Group price"></div>
   <div class="fg" id="st-sat-cw" style="display:none"><label class="fl">Custom SAT date</label><input type="date" id="st-sat-c"></div>
   <div class="fg"><label class="fl">Notes</label><textarea id="st-notes" style="min-height:52px"></textarea></div>
   <div class="mfoot">
@@ -517,7 +519,7 @@
     <button class="btn bsm" id="past-stu">Mark as finished</button>
     <button class="btn bsm" id="edit-stu">Edit</button>
     <button class="btn bsm" onclick="openAttModal()">Attendance</button>
-    <button class="btn bsm" onclick="openPayModal(curStuId)">+ Payment</button>
+    <button class="btn bsm m-only" onclick="openPayModal(curStuId)">+ Payment</button>
     <div style="flex:1"></div>
     <button class="btn" onclick="closeModal('m-stu-view')">Close</button>
   </div>
@@ -604,6 +606,16 @@
   <div id="share-body"></div>
   <div class="mfoot" id="share-foot"></div>
 </div>
+</div>
+
+<div class="ovl" id="m-mlock">
+<form class="modal" style="max-width:380px" onsubmit="submitMoneyLock(event)" autocomplete="off">
+  <div class="mtit" id="ml-t"></div>
+  <div class="mlk-s" id="ml-s"></div>
+  <input type="text" class="codein" id="ml-code" aria-label="Code" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40">
+  <div class="mlk-err" id="ml-err" role="alert"></div>
+  <div class="mfoot"><button type="button" class="btn" onclick="closeModal('m-mlock')">Cancel</button><button class="btn bw" id="ml-go">Unlock</button></div>
+</form>
 </div>
 
 <div class="ovl" id="m-repeat">
@@ -762,15 +774,15 @@
 <nav class="bnav" id="bnav"></nav>
 <div class="toast" id="toast-el"></div>
 
-<script src="/js/core.js?v=7"></script>
+<script src="/js/core.js?v=8"></script>
 <script src="/js/layout.js?v=5"></script>
-<script src="/js/teacher.js?v=9"></script>
-<script src="/js/settings.js?v=2"></script>
-<script src="/js/classes.js?v=5"></script>
+<script src="/js/teacher.js?v=10"></script>
+<script src="/js/settings.js?v=3"></script>
+<script src="/js/classes.js?v=6"></script>
 <script src="/js/student.js?v=4"></script>
 <script src="/js/course.js?v=3"></script>
 <script src="/js/i18n-student.js?v=2"></script>
-<script src="/js/search.js?v=3"></script>
+<script src="/js/search.js?v=4"></script>
 <script src="/js/theme.js?v=1"></script>
 </body>
 </html>

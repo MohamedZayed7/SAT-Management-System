@@ -39,7 +39,7 @@ function gsPages(){
 }
 function gsActions(){
   const plus='<b>+</b>', a=[{k:'a:stu',t:'Add student',ic:plus,go:()=>{navTo('students');openAddStudent();}},{k:'a:ses',t:'Add session',ic:plus,go:()=>{navTo('schedule');openAddSess();}}];
-  if(CR==='teacher')a.push({k:'a:pay',t:'Record payment',ic:plus,go:()=>{navTo('payments-admin');openPayModal();}});
+  if(CR==='teacher'&&!moneyLocked())a.push({k:'a:pay',t:'Record payment',ic:plus,go:()=>{navTo('payments-admin');openPayModal();}});
   a.push({k:'a:th',t:'Switch light / dark mode',ic:'<b>◐</b>',go:()=>toggleTheme()});
   return a;
 }

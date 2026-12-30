@@ -702,3 +702,16 @@ body.stu-ar #toast-el{font-family:'Noto Kufi Arabic',Tahoma,sans-serif}
   .stv-main>.card{flex-shrink:0}
   .stv .mfoot{margin:0;padding:12px 22px}
 }
+
+/* Money lock: .m-only parts disappear while payments are locked */
+body[data-mlock=locked] .m-only{display:none!important}
+.codein{-webkit-text-security:disc;letter-spacing:.12em}
+.mlk{max-width:420px;margin:24px auto;padding:34px 24px;text-align:center}
+.mlk-ic{width:54px;height:54px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--accent);color:var(--accent)}
+.mlk-ic svg,.mlk-h svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mlk-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.mlk-h svg{width:18px;height:18px;color:var(--accent)}
+.mlk-s{font-size:13px;color:var(--text2);line-height:1.5;margin:6px 0 16px}
+.mlk-err{font-size:12px;color:var(--red);min-height:18px;margin-top:6px}
+.mlk .st::after{margin-left:auto;margin-right:auto}
+.mlk-h::after{display:none!important}
